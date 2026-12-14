@@ -1,0 +1,50 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { OrderSummary, STATUS_LABELS } from "@/components/order-summary";
+import { getStore } from "@/lib/store";
+import { ClearCart } from "./clear-cart";
+
+export const metadata: Metadata = { title: "Order confirmed", robots: { index: false } };
+
+type Params = Promise<{ orderId: string }>;
+
+export default function SuccessPage({ params }: { params: Params }) {
+  return (
+    <div className="container-bst max-w-3xl pt-8 pb-12">
+      <Suspense fallback={<p className="text-muted">Loading your order…</p>}>
+        <SuccessContent params={params} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function SuccessContent({ params }: { params: Params }) {
+  const { orderId } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(orderId)) notFound();
+  const order = await getStore().getOrder(orderId);
+  if (!order) notFound();
+  const paid = order.status !== "pending_payment";
+  return (
+    <div className="flex flex-col gap-6">
+      {paid && order.source === "shop" && <ClearCart />}
+      <div>
+        <span className="eyebrow text-cyan">Order {order.orderNumber} · {STATUS_LABELS[order.status]}</span>
+        <h1 className="mt-2 font-display text-4xl font-bold">{paid ? "Thank you, your order is in." : "Payment not completed yet"}</h1>
+        <p className="mt-3 text-soft">
+          {paid
+            ? `We'll email ${order.email || "you"} when it ships. Orders leave within 24–48 hours.`
+            : "Your order is saved. You can finish paying from the link below."}
+        </p>
+      </div>
+      <div className="card p-6">
+        <OrderSummary order={order} />
+      </div>
+      <div className="flex flex-wrap gap-3">
+        {!paid && <Link href={`/checkout/pay/${order.id}`} className="btn-gold">Finish payment</Link>}
+        <Link href="/shop" className="btn-ghost">Keep shopping</Link>
+      </div>
+    </div>
+  );
+}

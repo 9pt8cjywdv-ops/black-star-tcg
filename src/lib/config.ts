@@ -1,0 +1,42 @@
+import "server-only";
+
+function intFromEnv(name: string, fallback: number): number {
+  const raw = process.env[name];
+  if (raw === undefined || raw === "") return fallback;
+  const value = Number.parseInt(raw, 10);
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error(`${name} must be a non-negative whole number of cents`);
+  }
+  return value;
+}
+
+export const config = {
+  siteName: "Black Star TCG",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+
+  /** Orders at or above this subtotal ship free (cents). */
+  freeShippingThresholdCents: intFromEnv("FREE_SHIPPING_THRESHOLD_CENTS", 200_000),
+  /** Flat courier / collection fee below the threshold (cents). Set this to your real rate. */
+  flatShippingCents: intFromEnv("SHIPPING_FLAT_FEE_CENTS", 12_000),
+
+  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
+
+  paymentProvider: (process.env.PAYMENT_PROVIDER ?? "mock") as "mock",
+  allowMockPayments:
+    process.env.NODE_ENV !== "production" || process.env.ALLOW_MOCK_PAYMENTS === "true",
+
+  /** Emails that get admin access in demo mode (comma separated). */
+  demoAdminEmails: (process.env.DEMO_ADMIN_EMAILS ?? "admin@blackstartcg.test")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean),
+
+  cronSecret: process.env.CRON_SECRET ?? "",
+};
+
+/** True when Supabase keys are present. Without them the site runs on built-in demo data. */
+export const isSupabaseConfigured = Boolean(
+  config.supabaseUrl && config.supabaseAnonKey && config.supabaseServiceRoleKey,
+);

@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0a0a0f;
+  --color-panel: #15151d;
+  --color-panel-2: #1d1d28;
+  --color-line: #26263a;
+  --color-text: #f4f4f7;
+  --color-soft: #c9c9d6;
+  --color-muted: #a0a0b4;
+  --color-gold: #f5c542;
+  --color-gold-hi: #ffd970;
+  --color-cyan: #4fd1ff;
+  --color-cyan-deep: #1f3a4a;
+  --color-danger: #ff6b6b;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-ink);
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+}
+
+@utility container-bst {
+  @apply mx-auto w-full max-w-[1360px] px-5 md:px-8;
+}
+
+@utility btn {
+  @apply inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-gold {
+  @apply btn bg-gold text-ink hover:bg-gold-hi;
+}
+
+@utility btn-light {
+  @apply btn bg-text text-ink hover:bg-white;
+}
+
+@utility btn-cyan {
+  @apply btn bg-cyan text-ink hover:brightness-110;
+}
+
+@utility btn-ghost {
+  @apply btn border border-line bg-panel text-text hover:border-muted;
+}
+
+@utility card {
+  @apply rounded-2xl border border-line bg-panel;
+}
+
+@utility field {
+  @apply h-11 w-full rounded-xl border border-line bg-ink px-3 text-[15px] text-text placeholder:text-muted focus:border-cyan focus:outline-none;
+}
+
+@utility label {
+  @apply flex flex-col gap-1.5 text-sm text-muted;
+}
+
+@utility eyebrow {
+  @apply text-xs font-semibold tracking-[0.12em] uppercase;
+}
