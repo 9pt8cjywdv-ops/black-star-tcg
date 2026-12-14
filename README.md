@@ -37,7 +37,7 @@ With no Supabase keys set, the site runs in **demo mode**. It uses built-in samp
    - `supabase/migrations/0002_storage.sql`: the `product-images` bucket
    - `supabase/seed.sql` (optional): the 15 starter products and 3 lots. Regenerate it with `npm run seed:sql`.
 3. Under Authentication → URL configuration, set the Site URL to your domain.
-4. Sign up on the site, then make yourself admin:
+4. Sign up on the site, then make yourself admin. Either set `ADMIN_EMAILS=you@example.com` in Vercel and redeploy, or run:
    ```sql
    update profiles set role = 'admin' where email = 'you@example.com';
    ```

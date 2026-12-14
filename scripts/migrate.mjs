@@ -57,6 +57,18 @@ try {
     await client.query(readFileSync(join(dir, "seed.sql"), "utf8"));
     await client.query("commit");
   }
+  // ADMIN_EMAILS (comma separated) are promoted to admin once they have signed up.
+  const admins = (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  if (admins.length) {
+    const res = await client.query(
+      "update public.profiles set role = 'admin' where lower(email) = any($1) and role <> 'admin'",
+      [admins],
+    );
+    console.log(`[migrate] Admin accounts checked (${res.rowCount} promoted).`);
+  }
   console.log("[migrate] Database is up to date.");
 } finally {
   await client.end();
