@@ -62,7 +62,7 @@ Copy `.env.example` to `.env.local` for local work. On Vercel, set the same vari
 
 1. Import the GitHub repo into Vercel. It detects Next.js, so no build settings are needed.
 2. Add the environment variables and deploy.
-3. `vercel.json` runs `/api/cron/settle-auctions` every 15 minutes. **On the Hobby (free) plan, Vercel crons run at most once a day.** Either use the Pro plan, or settle lots by hand with the "Settle ended lots" button in admin.
+3. `vercel.json` runs `/api/cron/settle-auctions` once a day at 17:35 UTC (19:35 SAST), five minutes after the Friday auctions close. That fits the free Hobby plan. On Pro you can make it more frequent; between runs, the "Settle ended lots" button in admin does the same job.
 
 ---
 
