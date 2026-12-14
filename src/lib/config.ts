@@ -20,8 +20,10 @@ export const config = {
   flatShippingCents: intFromEnv("SHIPPING_FLAT_FEE_CENTS", 12_000),
 
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-  supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
-  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
+  // Vercel's Supabase integration may name these PUBLISHABLE / SECRET.
+  supabaseAnonKey:
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "",
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "",
 
   paymentProvider: (process.env.PAYMENT_PROVIDER ?? "mock") as "mock",
   allowMockPayments:

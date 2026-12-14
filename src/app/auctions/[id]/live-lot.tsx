@@ -31,7 +31,7 @@ export function LiveLot({ initial, signedIn }: { initial: LotView; signedIn: boo
   // Polling keeps every viewer in step; Supabase Realtime makes it instant when connected.
   useEffect(() => {
     const t = window.setInterval(refresh, POLL_MS);
-    const supabase = getBrowserSupabase(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+    const supabase = getBrowserSupabase(process.env.NEXT_PUBLIC_SUPABASE_URL, (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY));
     const channel = supabase
       ?.channel(`lot-${initial.id}`)
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "auctions", filter: `id=eq.${initial.id}` }, refresh)

@@ -27,6 +27,10 @@ With no Supabase keys set, the site runs in **demo mode**. It uses built-in samp
 
 ### 1. Supabase
 
+**Easiest: through Vercel.** In the Vercel project, open Storage → Supabase and create a database connected to this project. Vercel then adds the keys for you, and every deploy runs `scripts/migrate.mjs`. That script applies any new files in `supabase/migrations/` once each, and loads `seed.sql` if the shop has no products. Skip to "make yourself admin" below.
+
+**Or by hand:**
+
 1. Create a project at supabase.com. Choose a region close to SA; eu-west or af-south if offered.
 2. In the SQL editor, run these files in order:
    - `supabase/migrations/0001_init.sql`: tables, row-level security, and the order, bid and settlement functions
@@ -98,4 +102,5 @@ npm run typecheck
 npm run lint
 npm run build
 npm run seed:sql   # regenerate supabase/seed.sql
+npm run db:migrate # apply migrations to POSTGRES_URL_NON_POOLING (runs automatically on build)
 ```
