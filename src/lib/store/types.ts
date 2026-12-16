@@ -40,6 +40,13 @@ export interface DataStore {
     rules: ShippingRules,
   ): Promise<Order>;
   markOrderPaid(orderId: string, provider: string, reference: string): Promise<Order>;
+  /** Records the gateway checkout started for an unpaid order. */
+  setPaymentCheckout(orderId: string, provider: string, reference: string): Promise<void>;
+  findOrderByPaymentReference(provider: string, reference: string): Promise<Order | null>;
+
+  /** Server-only settings such as gateway webhook secrets. */
+  getSetting(key: string): Promise<string | null>;
+  setSetting(key: string, value: string): Promise<void>;
   updateOrderAdmin(
     orderId: string,
     patch: { status?: OrderStatus; trackingNumber?: string | null; fulfilmentNote?: string | null },

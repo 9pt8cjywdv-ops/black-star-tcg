@@ -1,9 +1,10 @@
 import "server-only";
 import { config } from "../config";
 import type { Order } from "../types";
+import { startYocoCheckout } from "./yoco";
 
 /**
- * A payment gateway. To add PayFast, Yoco or Ozow later, implement this interface and
+ * A payment gateway. To add another gateway (PayFast, Ozow), implement this interface and
  * return it from getPaymentProvider(). Confirm payment server-to-server (webhook / ITN)
  * and then call store.markOrderPaid(): never trust the browser's return URL alone.
  */
@@ -23,6 +24,13 @@ const mockProvider: PaymentProvider = {
   },
 };
 
+/** Yoco hosted checkout: card, Apple Pay and Google Pay. */
+const yocoProvider: PaymentProvider = {
+  id: "yoco",
+  label: "Card, Apple Pay or Google Pay",
+  startPayment: startYocoCheckout,
+};
+
 export class PaymentsNotConfiguredError extends Error {
   constructor() {
     super(
@@ -36,6 +44,9 @@ export function getPaymentProvider(): PaymentProvider {
     case "mock":
       if (!config.allowMockPayments) throw new PaymentsNotConfiguredError();
       return mockProvider;
+    case "yoco":
+      if (!config.yocoSecretKey) throw new PaymentsNotConfiguredError();
+      return yocoProvider;
     default:
       throw new PaymentsNotConfiguredError();
   }

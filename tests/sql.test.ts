@@ -43,6 +43,7 @@ beforeAll(async () => {
   db = new PGlite();
   await db.exec(SUPABASE_STUB);
   await db.exec(readFileSync("supabase/migrations/0001_init.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/0003_payments.sql", "utf8"));
   await db.query(
     `insert into auth.users (id, email, raw_user_meta_data) values
      ($1, 'sipho@example.com', '{"full_name":"Sipho"}'), ($2, 'ayesha@example.com', '{"full_name":"Ayesha"}'), ($3, 'owner@example.com', '{}')`,
@@ -212,5 +213,17 @@ describe("seed file", () => {
               (select bool_and(ends_at > now()) from public.auctions) future`,
     );
     expect(counts.rows[0]).toEqual({ p: 15, a: 3, future: true });
+  });
+});
+
+describe("payment settings", () => {
+  it("app_settings can't be read by shoppers", async () => {
+    await db.exec("insert into public.app_settings (key, value) values ('yoco_webhook_secret', 'whsec_x') on conflict do nothing");
+    await db.exec("set role anon");
+    await expect(db.query("select * from public.app_settings")).rejects.toThrow();
+    await db.exec("reset role");
+    await db.exec("set role authenticated");
+    await expect(db.query("select * from public.app_settings")).rejects.toThrow();
+    await db.exec("reset role");
   });
 });

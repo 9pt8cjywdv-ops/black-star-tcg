@@ -52,8 +52,11 @@ export function CheckoutForm() {
             : null,
         items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
       });
-      if (result.ok) router.push(result.redirectUrl);
-      else setError(result.error);
+      if (result.ok) {
+        // The gateway's payment page is on another site.
+        if (/^https?:\/\//.test(result.redirectUrl)) window.location.assign(result.redirectUrl);
+        else router.push(result.redirectUrl);
+      } else setError(result.error);
     });
   }
 

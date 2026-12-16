@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BUSINESS } from "@/lib/business";
 
 export function SiteFooter() {
   return (
@@ -9,6 +10,8 @@ export function SiteFooter() {
             BLACK STAR <span className="text-gold">TCG</span>
           </span>
           <span>Pokémon, One Piece, Dragon Ball and sports cards, shipped from South Africa.</span>
+          <a href={`mailto:${BUSINESS.email}`} className="hover:text-gold">{BUSINESS.email}</a>
+          <a href={`tel:${BUSINESS.phoneIntl}`} className="hover:text-gold">{BUSINESS.phone}</a>
         </div>
         <div className="flex flex-col gap-2">
           <span className="font-semibold text-text">Shop</span>
@@ -26,10 +29,13 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-col gap-2">
           <span className="font-semibold text-text">Company</span>
+          <Link href="/contact" className="hover:text-gold">Contact us</Link>
           <Link href="/policies/privacy" className="hover:text-gold">Privacy (POPIA)</Link>
           <Link href="/policies/terms" className="hover:text-gold">Terms of sale</Link>
-          <span>© Black Star TCG</span>
         </div>
+      </div>
+      <div className="container-bst border-t border-line py-5 text-xs text-muted">
+        © {BUSINESS.tradingName}. Operated by {BUSINESS.legalName}, Reg. {BUSINESS.registrationNumber}. Payments by Yoco.
       </div>
     </footer>
   );

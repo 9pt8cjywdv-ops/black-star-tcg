@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { OrderSummary, STATUS_LABELS } from "@/components/order-summary";
+import { confirmYocoOrder } from "@/lib/payments/yoco";
 import { getStore } from "@/lib/store";
 import { ClearCart } from "./clear-cart";
 
@@ -23,8 +24,10 @@ export default function SuccessPage({ params }: { params: Params }) {
 async function SuccessContent({ params }: { params: Params }) {
   const { orderId } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(orderId)) notFound();
-  const order = await getStore().getOrder(orderId);
-  if (!order) notFound();
+  const found = await getStore().getOrder(orderId);
+  if (!found) notFound();
+  // Back from Yoco: ask Yoco directly rather than trusting the return link.
+  const order = await confirmYocoOrder(found);
   const paid = order.status !== "pending_payment";
   return (
     <div className="flex flex-col gap-6">
@@ -35,7 +38,9 @@ async function SuccessContent({ params }: { params: Params }) {
         <p className="mt-3 text-soft">
           {paid
             ? `We'll email ${order.email || "you"} when it ships. Orders leave within 24–48 hours.`
-            : "Your order is saved. You can finish paying from the link below."}
+            : order.paymentProvider === "yoco"
+              ? "We haven't had confirmation from Yoco yet. If you've just paid, refresh this page in a minute."
+              : "Your order is saved. You can finish paying from the link below."}
         </p>
       </div>
       <div className="card p-6">

@@ -35,6 +35,7 @@ export class MemoryStore implements DataStore {
   private bids: Bid[] = [];
   private users = new Map<string, { email: string; name: string }>();
   private orderSeq = 1001;
+  private settings = new Map<string, string>();
 
   constructor(now: Date = new Date()) {
     SEED_PRODUCTS.forEach((p, i) => {
@@ -197,6 +198,28 @@ export class MemoryStore implements DataStore {
     o.paymentReference = reference;
     if (short.length) o.fulfilmentNote = `STOCK SHORT: ${short.join("; ")}; `;
     return structuredClone(o);
+  }
+
+  async setPaymentCheckout(orderId: string, provider: string, reference: string) {
+    const o = this.orders.get(orderId);
+    if (!o || o.status !== "pending_payment") return;
+    o.paymentProvider = provider;
+    o.paymentReference = reference;
+  }
+
+  async findOrderByPaymentReference(provider: string, reference: string) {
+    for (const o of this.orders.values()) {
+      if (o.paymentProvider === provider && o.paymentReference === reference) return structuredClone(o);
+    }
+    return null;
+  }
+
+  async getSetting(key: string) {
+    return this.settings.get(key) ?? null;
+  }
+
+  async setSetting(key: string, value: string) {
+    this.settings.set(key, value);
   }
 
   async updateOrderAdmin(orderId: string, patch: Parameters<DataStore["updateOrderAdmin"]>[1]) {

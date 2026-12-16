@@ -66,25 +66,19 @@ Copy `.env.example` to `.env.local` for local work. On Vercel, set the same vari
 
 ---
 
-## Payments (to do)
+## Payments (Yoco)
 
-Checkout talks to a `PaymentProvider` interface in `src/lib/payments/index.ts`, and the mock provider is the only one built. To add PayFast, Yoco or Ozow:
+Checkout uses Yoco's hosted payment page (card, Apple Pay, Google Pay). Code: `src/lib/payments/yoco.ts`.
 
-1. Implement `createCheckout(order)` so it returns the gateway's redirect URL.
-2. Add a webhook route, e.g. `src/app/api/payments/<provider>/route.ts`. It must:
-   - verify the signature
-   - confirm the payment server-to-server with the gateway
-   - check that the amount equals `order.totalCents`
-   - **only then** call `getStore().markOrderPaid(orderId, reference)`
-   
-   That call is idempotent and is what takes the stock.
-3. Set `PAYMENT_PROVIDER` to the new provider and `ALLOW_MOCK_PAYMENTS=false`.
+1. In Vercel, set `YOCO_SECRET_KEY` (start with the `sk_test_…` key) and `PAYMENT_PROVIDER=yoco`, then redeploy.
+2. Open `/admin/payments` and press **Connect Yoco webhook**. This registers `https://<site>/api/payments/yoco` with Yoco and stores the signing secret in the database.
+3. Test a purchase with Yoco's test cards, then swap in the `sk_live_…` key, redeploy and press **Reconnect Yoco webhook**. Webhooks are per key.
 
-Never mark an order paid from the browser's return URL alone.
+An order is marked paid only when Yoco confirms it and the amount matches: either by the signed webhook, or by the server asking Yoco when the shopper returns. **Check unpaid orders with Yoco** on the Payments page runs that check by hand.
 
 ## Before launch, also
 
-- **Policies:** set real shipping fees and stock levels, and have the policy pages (`/policies/*`) reviewed by a lawyer. They are drafts with `[placeholders]` and need to cover CPA and POPIA.
+- **Policies and business details:** set in `src/lib/business.ts` and `src/app/policies/[slug]/page.tsx`. Have an attorney review them.
 - **Emails:** order confirmation and outbid emails aren't built yet. Supabase Auth only sends sign-up and reset emails.
 - **Supabase plan:** the free plan pauses projects after a week of inactivity. Use Pro for a live store.
 

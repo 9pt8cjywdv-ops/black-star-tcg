@@ -261,6 +261,39 @@ export class SupabaseStore implements DataStore {
     return (await this.getOrder(orderId))!;
   }
 
+  async setPaymentCheckout(orderId: string, provider: string, reference: string) {
+    const { error } = await this.service
+      .from("orders")
+      .update({ payment_provider: provider, payment_reference: reference })
+      .eq("id", orderId)
+      .eq("status", "pending_payment");
+    if (error) fail(error);
+  }
+
+  async findOrderByPaymentReference(provider: string, reference: string) {
+    const { data, error } = await this.service
+      .from("orders")
+      .select(ORDER_SELECT)
+      .eq("payment_provider", provider)
+      .eq("payment_reference", reference)
+      .maybeSingle();
+    if (error) fail(error);
+    return data ? toOrder(data) : null;
+  }
+
+  async getSetting(key: string) {
+    const { data, error } = await this.service.from("app_settings").select("value").eq("key", key).maybeSingle();
+    if (error) fail(error);
+    return data ? (data as any).value as string : null;
+  }
+
+  async setSetting(key: string, value: string) {
+    const { error } = await this.service
+      .from("app_settings")
+      .upsert({ key, value, updated_at: new Date().toISOString() });
+    if (error) fail(error);
+  }
+
   async updateOrderAdmin(orderId: string, patch: Parameters<DataStore["updateOrderAdmin"]>[1]) {
     const row: Record<string, unknown> = {};
     if (patch.status !== undefined) row.status = patch.status;

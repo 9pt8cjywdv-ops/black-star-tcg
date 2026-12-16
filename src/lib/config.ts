@@ -25,7 +25,11 @@ export const config = {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "",
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "",
 
-  paymentProvider: (process.env.PAYMENT_PROVIDER ?? "mock") as "mock",
+  paymentProvider: (process.env.PAYMENT_PROVIDER === "yoco" ? "yoco" : "mock") as "mock" | "yoco",
+  /** Yoco secret key (sk_test_… or sk_live_…). Server only. */
+  yocoSecretKey: process.env.YOCO_SECRET_KEY ?? "",
+  /** Optional: Yoco webhook secret. Usually saved by the admin "Connect Yoco webhook" button instead. */
+  yocoWebhookSecret: process.env.YOCO_WEBHOOK_SECRET ?? "",
   allowMockPayments:
     process.env.NODE_ENV !== "production" || process.env.ALLOW_MOCK_PAYMENTS === "true",
 

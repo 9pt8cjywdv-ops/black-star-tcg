@@ -132,3 +132,18 @@ export async function completeTestPayment(orderId: string) {
   updateTag("products");
   redirect(`/checkout/success/${orderId}`);
 }
+
+/** Sends the shopper to the live gateway for an existing unpaid order (auction wins, retries). */
+export async function startOrderPayment(orderId: string) {
+  const store = getStore();
+  const order = await store.getOrder(orderId);
+  if (!order) throw new StoreError("Order not found");
+  if (order.source === "auction") {
+    const user = await getCurrentUser();
+    if (!user || user.id !== order.userId) throw new StoreError("Order not found");
+  }
+  if (order.status !== "pending_payment") redirect(`/checkout/success/${orderId}`);
+  if (!order.shippingMethod) redirect(`/checkout/pay/${orderId}`);
+  const { redirectUrl } = await getPaymentProvider().startPayment(order);
+  redirect(redirectUrl);
+}

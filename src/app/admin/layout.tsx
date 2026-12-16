@@ -15,6 +15,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link href="/admin/products" className="hover:text-gold">Products</Link>
           <Link href="/admin/orders" className="hover:text-gold">Orders</Link>
           <Link href="/admin/auctions" className="hover:text-gold">Auctions</Link>
+          <Link href="/admin/payments" className="hover:text-gold">Payments</Link>
         </nav>
       </div>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>

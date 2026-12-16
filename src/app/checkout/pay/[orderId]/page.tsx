@@ -5,28 +5,33 @@ import { OrderSummary } from "@/components/order-summary";
 import { getCurrentUser } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { getStore } from "@/lib/store";
-import { completeTestPayment } from "../../actions";
+import { confirmYocoOrder } from "@/lib/payments/yoco";
+import { completeTestPayment, startOrderPayment } from "../../actions";
 import { ShippingForm } from "./shipping-form";
 
 export const metadata: Metadata = { title: "Payment", robots: { index: false } };
 
 type Params = Promise<{ orderId: string }>;
+type Search = Promise<{ cancelled?: string; failed?: string }>;
 
-export default function PayPage({ params }: { params: Params }) {
+export default function PayPage({ params, searchParams }: { params: Params; searchParams: Search }) {
   return (
     <div className="container-bst max-w-3xl pt-8 pb-12">
       <Suspense fallback={<p className="text-muted">Loading your order…</p>}>
-        <PayContent params={params} />
+        <PayContent params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function PayContent({ params }: { params: Params }) {
+async function PayContent({ params, searchParams }: { params: Params; searchParams: Search }) {
   const { orderId } = await params;
+  const { cancelled, failed } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(orderId)) notFound();
-  const order = await getStore().getOrder(orderId);
-  if (!order) notFound();
+  const found = await getStore().getOrder(orderId);
+  if (!found) notFound();
+  // If they paid and then came back here, Yoco knows.
+  const order = await confirmYocoOrder(found);
   if (order.source === "auction") {
     const user = await getCurrentUser();
     if (!user) redirect(`/login?next=/checkout/pay/${orderId}`);
@@ -36,6 +41,8 @@ async function PayContent({ params }: { params: Params }) {
 
   const needsShipping = order.shippingMethod === null;
   const pay = completeTestPayment.bind(null, order.id);
+  const payLive = startOrderPayment.bind(null, order.id);
+  const live = config.paymentProvider === "yoco" && Boolean(config.yocoSecretKey);
 
   return (
     <div className="flex flex-col gap-6">
@@ -46,8 +53,18 @@ async function PayContent({ params }: { params: Params }) {
       <div className="card p-6">
         <OrderSummary order={order} />
       </div>
+      {(cancelled || failed) && !needsShipping && (
+        <p role="alert" className="rounded-xl border border-danger/50 bg-panel p-4 text-soft">
+          {failed ? "The payment didn't go through. No money was taken. You can try again." : "Payment was cancelled. Your order is saved, so you can pay whenever you're ready."}
+        </p>
+      )}
       {needsShipping ? (
         <ShippingForm orderId={order.id} defaultName={order.customerName} />
+      ) : live ? (
+        <form action={payLive} className="card flex flex-col gap-4 p-6">
+          <p className="text-soft">You&apos;ll pay on Yoco&apos;s secure page by card, Apple Pay or Google Pay, then come straight back here.</p>
+          <button type="submit" className="btn-gold h-13 text-base">Pay securely with Yoco</button>
+        </form>
       ) : config.allowMockPayments ? (
         <form action={pay} className="card flex flex-col gap-4 border-cyan-deep p-6">
           <p className="text-soft">

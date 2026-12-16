@@ -187,3 +187,29 @@ export async function settleLotsAction(): Promise<{ message: string }> {
   if (failed.length) return { message: `Settled ${settled.length}; failed: lot ${failed.join(", ")}. Check the logs.` };
   return { message: settled.length ? `Settled lot ${settled.join(", ")}. Winners can now pay from their account.` : "No closed lots to settle." };
 }
+
+export async function connectYocoWebhookAction(): Promise<{ message: string; ok: boolean }> {
+  await requireAdmin();
+  const { registerYocoWebhook, YocoError } = await import("@/lib/payments/yoco");
+  try {
+    const { url } = await registerYocoWebhook();
+    return { ok: true, message: `Connected. Yoco will confirm payments to ${url}.` };
+  } catch (e) {
+    if (e instanceof YocoError || e instanceof StoreError) return { ok: false, message: e.message };
+    console.error("connectYocoWebhook failed", e);
+    return { ok: false, message: "Couldn't reach Yoco. Check the secret key and try again." };
+  }
+}
+
+/** Asks Yoco about every unpaid Yoco order and marks the paid ones. */
+export async function recheckYocoOrdersAction(): Promise<{ message: string; ok: boolean }> {
+  await requireAdmin();
+  const { confirmYocoOrder } = await import("@/lib/payments/yoco");
+  const pending = (await getStore().listOrders({ status: "pending_payment" })).filter((o) => o.paymentProvider === "yoco");
+  let paid = 0;
+  for (const o of pending) {
+    if ((await confirmYocoOrder(o)).status === "paid") paid++;
+  }
+  if (paid) updateTag("products");
+  return { ok: true, message: `Checked ${pending.length} unpaid Yoco order${pending.length === 1 ? "" : "s"}; ${paid} now marked paid.` };
+}

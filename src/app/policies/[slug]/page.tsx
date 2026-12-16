@@ -1,31 +1,36 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ADDRESS_ONE_LINE, BUSINESS } from "@/lib/business";
 
-// DRAFTS. Have these checked against the Consumer Protection Act, the ECT Act and POPIA
-// before launch, and fill in the bracketed details.
+// Written for the Consumer Protection Act (CPA), the ECT Act and POPIA.
+// Have an attorney review them before trading at volume.
+const R = BUSINESS.returnDays;
 const POLICIES: Record<string, { title: string; body: string[] }> = {
   shipping: {
     title: "Shipping",
     body: [
-      "Orders are dispatched within 24–48 hours (working days) by tracked courier anywhere in South Africa.",
-      "Shipping is free on orders over R2,000. Below that, a flat fee is shown at checkout.",
-      "Cards ship sleeved and top-loaded; sealed product ships boxed. Graded slabs ship insured.",
+      "Orders are dispatched within 2 working days of payment by tracked courier anywhere in South Africa. You'll get the tracking number by email.",
+      "Shipping is free on orders over R2,000. Below that, a flat fee is shown at checkout before you pay.",
+      "Singles ship sleeved and top-loaded, sealed product ships boxed, and graded slabs ship insured.",
+      "Pre-orders ship when stock reaches us (see the pre-order policy).",
     ],
   },
   returns: {
-    title: "Returns",
+    title: "Returns and refunds",
     body: [
-      "Sealed product can be returned unopened within [7] days of delivery for a refund, less return shipping, unless it arrived damaged or was not what you ordered.",
-      "Opened packs and singles can't be returned, because their contents can't be verified, except where the law gives you that right.",
-      "To start a return, email [support@yourdomain] with your order number.",
+      `Changed your mind? You can cancel and return any item within ${R} days of receiving it, without giving a reason (ECT Act, section 44). It must be unopened and in its original condition, with any factory seal intact. We refund the full price within 30 days of receiving it back. The only cost to you is returning it to us.`,
+      "Opened booster packs and boxes can't be returned for a change of mind, because their contents can't be checked. Singles and graded cards can be returned within the same window if they come back in the same condition, in their sleeve, top-loader or slab.",
+      "Faulty, damaged or wrong item? Under the Consumer Protection Act you can choose a repair, replacement or refund within 6 months of delivery. Tell us within 24 hours of delivery if the parcel arrives damaged, with photos, and we'll arrange collection at our cost.",
+      `To start a return, email ${BUSINESS.email} with your order number. Please don't send or drop off parcels before we've confirmed the return.`,
+      "Auction lots are sold by auction, so the change-of-mind cooling-off period doesn't apply to them. Faulty or misdescribed lots are still covered.",
     ],
   },
   "pre-orders": {
     title: "Pre-order policy",
     body: [
       "Pre-orders are paid in full when you order and ship as soon as stock reaches us.",
-      "Release dates come from the publisher and can move. If a release is delayed we'll email you, and you can cancel for a full refund.",
+      "Release dates come from the publisher and can move. If a release is delayed by more than 30 days we'll email you, and you can cancel for a full refund.",
       "If our allocation is cut, orders are filled in the order they were placed and the rest are refunded in full.",
     ],
   },
@@ -42,16 +47,20 @@ const POLICIES: Record<string, { title: string; body: string[] }> = {
     title: "Privacy (POPIA)",
     body: [
       "We collect your name, email, phone number and delivery address to process orders and auction wins, and nothing more than we need.",
-      "We share delivery details only with our courier and payment details only with our payment provider. We never sell your data.",
-      "You can ask to see, correct or delete your information by emailing [privacy@yourdomain]. Our Information Officer is [name].",
+      "We share delivery details only with our courier, and payments go through Yoco, which handles your card details. We never see or store your full card number, and we never sell your data.",
+      "We keep order records for 5 years, as tax law requires, and delete other personal information when it's no longer needed.",
+      `You can ask to see, correct or delete your information, or object to how we use it, by emailing ${BUSINESS.email}. Our Information Officer is ${BUSINESS.informationOfficer}. You may also complain to the Information Regulator (inforegulator.org.za).`,
     ],
   },
   terms: {
     title: "Terms of sale",
     body: [
-      "Prices are in Rand and include VAT where applicable. Orders are confirmed once payment is received.",
-      "If a product sells out between checkout and payment, we'll refund that item in full.",
-      "[Company name and registration number], [physical address], [contact email and phone].",
+      `${BUSINESS.tradingName} is operated by ${BUSINESS.legalName} (registration number ${BUSINESS.registrationNumber}), a private company registered in South Africa. Director: ${BUSINESS.director}.`,
+      `Physical address, including for service of legal documents: ${ADDRESS_ONE_LINE}. Email: ${BUSINESS.email}. Phone: ${BUSINESS.phone}. Website: blackstartcg.co.za / black-star-tcg.vercel.app.`,
+      "Prices are in Rand and are the total you pay, plus the shipping shown at checkout. An order is confirmed once payment is received.",
+      "Payments are processed securely by Yoco. If a product sells out between checkout and payment, we'll refund that item in full.",
+      "Returns, refunds and cancellations follow our returns policy. Nothing in these terms limits your rights under the Consumer Protection Act or the ECT Act.",
+      `Complaints: email ${BUSINESS.email} and we'll reply within 2 working days. If we can't resolve it, you can contact the Consumer Goods and Services Ombud (cgso.org.za).`,
     ],
   },
 };
