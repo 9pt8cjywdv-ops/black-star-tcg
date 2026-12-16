@@ -47,7 +47,7 @@ const POLICIES: Record<string, { title: string; body: string[] }> = {
     title: "Privacy (POPIA)",
     body: [
       "We collect your name, email, phone number and delivery address to process orders and auction wins, and nothing more than we need.",
-      "We share delivery details only with our courier, and payments go through Yoco, which handles your card details. We never see or store your full card number, and we never sell your data.",
+      `We share delivery details only with our courier, and payments go through ${BUSINESS.paymentGateway}, which handles your card and bank details. We never see or store your full card number, and we never sell your data.`,
       "We keep order records for 5 years, as tax law requires, and delete other personal information when it's no longer needed.",
       `You can ask to see, correct or delete your information, or object to how we use it, by emailing ${BUSINESS.email}. Our Information Officer is ${BUSINESS.informationOfficer}. You may also complain to the Information Regulator (inforegulator.org.za).`,
     ],
@@ -58,7 +58,7 @@ const POLICIES: Record<string, { title: string; body: string[] }> = {
       `${BUSINESS.tradingName} is operated by ${BUSINESS.legalName} (registration number ${BUSINESS.registrationNumber}), a private company registered in South Africa. Director: ${BUSINESS.director}.`,
       `Physical address, including for service of legal documents: ${ADDRESS_ONE_LINE}. Email: ${BUSINESS.email}. Phone: ${BUSINESS.phone}. Website: blackstartcg.co.za / black-star-tcg.vercel.app.`,
       "Prices are in Rand and are the total you pay, plus the shipping shown at checkout. An order is confirmed once payment is received.",
-      "Payments are processed securely by Yoco. If a product sells out between checkout and payment, we'll refund that item in full.",
+      `Payments are processed securely by ${BUSINESS.paymentGateway}. If a product sells out between checkout and payment, we'll refund that item in full.`,
       "Returns, refunds and cancellations follow our returns policy. Nothing in these terms limits your rights under the Consumer Protection Act or the ECT Act.",
       `Complaints: email ${BUSINESS.email} and we'll reply within 2 working days. If we can't resolve it, you can contact the Consumer Goods and Services Ombud (cgso.org.za).`,
     ],

@@ -6,6 +6,7 @@ import { OrderSummary, STATUS_LABELS } from "@/components/order-summary";
 import { confirmYocoOrder } from "@/lib/payments/yoco";
 import { getStore } from "@/lib/store";
 import { ClearCart } from "./clear-cart";
+import { WaitForPayment } from "./wait-for-payment";
 
 export const metadata: Metadata = { title: "Order confirmed", robots: { index: false } };
 
@@ -32,14 +33,15 @@ async function SuccessContent({ params }: { params: Params }) {
   return (
     <div className="flex flex-col gap-6">
       {paid && order.source === "shop" && <ClearCart />}
+      {!paid && order.paymentProvider === "payfast" && <WaitForPayment />}
       <div>
         <span className="eyebrow text-cyan">Order {order.orderNumber} · {STATUS_LABELS[order.status]}</span>
         <h1 className="mt-2 font-display text-4xl font-bold">{paid ? "Thank you, your order is in." : "Payment not completed yet"}</h1>
         <p className="mt-3 text-soft">
           {paid
             ? `We'll email ${order.email || "you"} when it ships. Orders leave within 24–48 hours.`
-            : order.paymentProvider === "yoco"
-              ? "We haven't had confirmation from Yoco yet. If you've just paid, refresh this page in a minute."
+            : order.paymentProvider === "yoco" || order.paymentProvider === "payfast"
+              ? "Confirming your payment. This usually takes a few seconds and the page updates by itself."
               : "Your order is saved. You can finish paying from the link below."}
         </p>
       </div>

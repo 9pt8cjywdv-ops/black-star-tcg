@@ -66,15 +66,17 @@ Copy `.env.example` to `.env.local` for local work. On Vercel, set the same vari
 
 ---
 
-## Payments (Yoco)
+## Payments (PayFast)
 
-Checkout uses Yoco's hosted payment page (card, Apple Pay, Google Pay). Code: `src/lib/payments/yoco.ts`.
+Checkout sends shoppers to PayFast (card, Apple Pay, Google Pay, instant EFT, Capitec Pay and more). Code: `src/lib/payments/payfast.ts`.
 
-1. In Vercel, set `YOCO_SECRET_KEY` (start with the `sk_test_…` key) and `PAYMENT_PROVIDER=yoco`, then redeploy.
-2. Open `/admin/payments` and press **Connect Yoco webhook**. This registers `https://<site>/api/payments/yoco` with Yoco and stores the signing secret in the database.
-3. Test a purchase with Yoco's test cards, then swap in the `sk_live_…` key, redeploy and press **Reconnect Yoco webhook**. Webhooks are per key.
+1. In the PayFast dashboard: Settings → Developer Settings. Copy the Merchant ID and Merchant Key, and set a Salt Passphrase.
+2. In Vercel, add `PAYFAST_MERCHANT_ID`, `PAYFAST_MERCHANT_KEY` and `PAYFAST_PASSPHRASE` (sensitive), set `PAYMENT_PROVIDER=payfast`, then redeploy. For sandbox testing also set `PAYFAST_SANDBOX=true`.
+3. `/admin/payments` shows whether everything is in place.
 
-An order is marked paid only when Yoco confirms it and the amount matches: either by the signed webhook, or by the server asking Yoco when the shopper returns. **Check unpaid orders with Yoco** on the Payments page runs that check by hand.
+The checkout form is built and signed on the server from the order's stored total. An order is marked paid only when PayFast's notification (`/api/payments/payfast`) passes all four PayFast checks: signature, sender IP is PayFast's, amount matches, and PayFast's server answers `VALID`.
+
+A Yoco integration (`src/lib/payments/yoco.ts`) is also included and can be used instead with `PAYMENT_PROVIDER=yoco`.
 
 ## Before launch, also
 

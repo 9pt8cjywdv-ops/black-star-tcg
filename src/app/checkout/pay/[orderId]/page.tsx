@@ -5,6 +5,7 @@ import { OrderSummary } from "@/components/order-summary";
 import { getCurrentUser } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { getStore } from "@/lib/store";
+import { livePaymentsReady } from "@/lib/payments";
 import { confirmYocoOrder } from "@/lib/payments/yoco";
 import { completeTestPayment, startOrderPayment } from "../../actions";
 import { ShippingForm } from "./shipping-form";
@@ -42,7 +43,8 @@ async function PayContent({ params, searchParams }: { params: Params; searchPara
   const needsShipping = order.shippingMethod === null;
   const pay = completeTestPayment.bind(null, order.id);
   const payLive = startOrderPayment.bind(null, order.id);
-  const live = config.paymentProvider === "yoco" && Boolean(config.yocoSecretKey);
+  const live = livePaymentsReady();
+  const gateway = config.paymentProvider === "payfast" ? "PayFast" : "Yoco";
 
   return (
     <div className="flex flex-col gap-6">
@@ -62,8 +64,12 @@ async function PayContent({ params, searchParams }: { params: Params; searchPara
         <ShippingForm orderId={order.id} defaultName={order.customerName} />
       ) : live ? (
         <form action={payLive} className="card flex flex-col gap-4 p-6">
-          <p className="text-soft">You&apos;ll pay on Yoco&apos;s secure page by card, Apple Pay or Google Pay, then come straight back here.</p>
-          <button type="submit" className="btn-gold h-13 text-base">Pay securely with Yoco</button>
+          <p className="text-soft">
+            You&apos;ll pay on {gateway}&apos;s secure page
+            {gateway === "PayFast" ? " by card, Apple Pay, Google Pay, instant EFT or Capitec Pay" : " by card, Apple Pay or Google Pay"}, then come
+            straight back here.
+          </p>
+          <button type="submit" className="btn-gold h-13 text-base">Pay securely with {gateway}</button>
         </form>
       ) : config.allowMockPayments ? (
         <form action={pay} className="card flex flex-col gap-4 border-cyan-deep p-6">

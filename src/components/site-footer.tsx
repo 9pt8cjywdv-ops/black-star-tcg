@@ -35,7 +35,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="container-bst border-t border-line py-5 text-xs text-muted">
-        © {BUSINESS.tradingName}. Operated by {BUSINESS.legalName}, Reg. {BUSINESS.registrationNumber}. Payments by Yoco.
+        © {BUSINESS.tradingName}. Operated by {BUSINESS.legalName}, Reg. {BUSINESS.registrationNumber}. Payments by {BUSINESS.paymentGateway}.
       </div>
     </footer>
   );

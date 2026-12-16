@@ -13,6 +13,8 @@ export const BUSINESS = {
   phoneIntl: "+27646527542",
   address: ["7 Mt Oklahoma Street", "Midlands Estate", "Midstream", "Gauteng", "1692"],
   returnDays: 7,
+  /** Payment gateway named in the footer and policies. */
+  paymentGateway: "PayFast",
 } as const;
 
 export const ADDRESS_ONE_LINE = BUSINESS.address.join(", ");

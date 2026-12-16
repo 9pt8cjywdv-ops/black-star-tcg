@@ -25,7 +25,16 @@ export const config = {
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "",
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "",
 
-  paymentProvider: (process.env.PAYMENT_PROVIDER === "yoco" ? "yoco" : "mock") as "mock" | "yoco",
+  paymentProvider: (["yoco", "payfast"].includes(process.env.PAYMENT_PROVIDER ?? "")
+    ? process.env.PAYMENT_PROVIDER
+    : "mock") as "mock" | "yoco" | "payfast",
+  /** PayFast merchant details (Settings → Integration in the PayFast dashboard). */
+  payfastMerchantId: process.env.PAYFAST_MERCHANT_ID ?? "",
+  payfastMerchantKey: process.env.PAYFAST_MERCHANT_KEY ?? "",
+  /** PayFast "salt passphrase". Server only. */
+  payfastPassphrase: process.env.PAYFAST_PASSPHRASE ?? "",
+  /** true → sandbox.payfast.co.za (test payments, no real money). */
+  payfastSandbox: process.env.PAYFAST_SANDBOX === "true",
   /** Yoco secret key (sk_test_… or sk_live_…). Server only. */
   yocoSecretKey: process.env.YOCO_SECRET_KEY ?? "",
   /** Optional: Yoco webhook secret. Usually saved by the admin "Connect Yoco webhook" button instead. */
