@@ -18,29 +18,8 @@ const BASES = [
 let workingBase: string | null = null;
 const apiKey = () => (process.env.PUDO_API_KEY || process.env.Pudo_Api_Key || "").trim();
 /** Parcels are dropped at any Pudo kiosk/locker: K0000 is The Courier Guy's generic drop-off ID. */
-const ORIGIN_SET = () => (process.env.PUDO_ORIGIN_TERMINAL || "").trim();
-/** Where parcels are dropped off: the Sasol Midstream Ridge Pudo locker. */
-const DROP_OFF = { lat: -25.9165, lng: 28.1945, match: /sasol/i };
-let originCache: string | null = null;
-
-/** The drop-off locker's code: PUDO_ORIGIN_TERMINAL, else the Sasol locker nearest Midstream Ridge. */
-async function originId(): Promise<string> {
-  if (ORIGIN_SET()) return ORIGIN_SET();
-  if (originCache) return originCache;
-  try {
-    const near = await pickupPoints(`lat=${DROP_OFF.lat}&lng=${DROP_OFF.lng}&order_closest=true`);
-    console.log("Lockers nearest Midstream:", near.slice(0, 8).map((l) => `${l.code} ${l.name} (${l.address})`).join(" | "));
-    const pick = near.slice(0, 8).find((l) => DROP_OFF.match.test(l.name));
-    if (pick) {
-      originCache = pick.code;
-      console.log("Drop-off locker:", pick.code, pick.name);
-      return pick.code;
-    }
-  } catch (e) {
-    console.error("Couldn't find the drop-off locker", e);
-  }
-  return "K0000";
-}
+/** Parcels are dropped at Sasol Midridge, 2 Ridgeway Dr, Midstream (Pudo locker CG265). */
+const originId = async () => (process.env.PUDO_ORIGIN_TERMINAL || "CG265").trim();
 const PROVIDER = "tcg-locker";
 
 export type Locker = { code: string; name: string; address: string; lat: number; lng: number };
