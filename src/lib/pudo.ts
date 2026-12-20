@@ -6,7 +6,7 @@ import { distanceKm, ORIGIN, PUDO_FALLBACK_CENTS, type BoxSize } from "./shippin
  * Pudo account. Without it, or if Pudo is down, lockers can't be listed and the fallback prices apply.
  */
 const BASE = "https://api-tcg.co.za";
-const apiKey = () => (process.env.PUDO_API_KEY ?? "").trim();
+const apiKey = () => (process.env.PUDO_API_KEY || process.env.Pudo_Api_Key || "").trim();
 
 export type Locker = { code: string; name: string; address: string; lat: number; lng: number };
 
