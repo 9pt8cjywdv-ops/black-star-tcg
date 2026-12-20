@@ -299,6 +299,19 @@ export function CheckoutForm() {
         <button type="submit" disabled={blocked || pending} className="btn-gold h-13 text-base">
           {pending ? "Placing order…" : "Continue to payment"}
         </button>
+        {blocked && !pending && (
+          <p className="text-center text-sm text-gold">
+            {!quote
+              ? "Checking prices and stock…"
+              : quote.lines.some((l) => l.problem)
+                ? "Fix the items marked in red to continue."
+                : donationBad
+                  ? "Donations start at R10, or choose No thanks."
+                  : ship.loading
+                    ? "Working out shipping…"
+                    : "Choose your Pudo locker or PostNet branch above to continue."}
+          </p>
+        )}
         <span className="text-center text-xs text-muted">Card · Instant EFT · EFT</span>
       </aside>
     </form>

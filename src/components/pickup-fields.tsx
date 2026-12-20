@@ -44,7 +44,7 @@ export function PickupFields({
       startSearch(async () => {
         const r = await findPudoLockers({ text: query });
         setResults(r.lockers);
-        setNote(r.lockers.length ? null : "No lockers match. Try your suburb or town.");
+        setNote(r.lockers.length ? null : "No lockers found with that name. Try a nearby town or mall (e.g. Centurion), or tap “Use my location”.");
       });
     }, 350);
     return () => clearTimeout(t);
