@@ -68,10 +68,12 @@ async function Body({ searchParams }: { searchParams: Promise<{ c?: string }> })
         </section>
 
         <aside aria-label="Card prices" className="flex flex-col gap-6">
-          <PriceList title="Top 20 most valuable cards" note="Any set, any era. TCGplayer market price, ungraded" cards={board.allTime} />
-          <PriceList title="Top chase cards from the newest sets" note="The cards worth pulling from packs on shelves now" cards={board.top} />
-          {board.rising.length > 0 && (
-            <PriceList title="Rising this week" note="7-day average vs 30-day average, Cardmarket" cards={board.rising} rising />
+          <PriceList title="Top 20 cards from the last 12 months" note="Most valuable chase cards from sets released in the past year. TCGplayer market price, ungraded" cards={board.top} />
+          {board.risers.length > 0 && (
+            <PriceList title="Top risers" note="7-day average vs 30-day average, Cardmarket" cards={board.risers} />
+          )}
+          {board.fallers.length > 0 && (
+            <PriceList title="Top fallers" note="7-day average vs 30-day average, Cardmarket" cards={board.fallers} />
           )}
           {board.updatedAt ? (
             <p className="text-xs text-muted">Prices updated {date(board.updatedAt)}. US market prices in dollars, for guidance only.</p>
@@ -84,7 +86,7 @@ async function Body({ searchParams }: { searchParams: Promise<{ c?: string }> })
   );
 }
 
-function PriceList({ title, note, cards, rising = false }: { title: string; note: string; cards: (CardPrice & { change?: number })[]; rising?: boolean }) {
+function PriceList({ title, note, cards }: { title: string; note: string; cards: (CardPrice & { change?: number })[] }) {
   if (!cards.length) return null;
   return (
     <div className="card p-5">
@@ -106,7 +108,11 @@ function PriceList({ title, note, cards, rising = false }: { title: string; note
             </span>
             <span className="flex flex-col items-end">
               {c.usdMarket !== null && <span className="font-display text-sm font-bold text-gold">${c.usdMarket.toLocaleString("en-US", { maximumFractionDigits: 0 })}</span>}
-              {rising && c.change !== undefined && <span className="text-xs font-semibold text-cyan">+{Math.round(c.change * 100)}%</span>}
+              {c.change !== undefined && (
+                <span className={`text-xs font-semibold ${c.change >= 0 ? "text-cyan" : "text-danger"}`}>
+                  {c.change >= 0 ? "+" : "−"}{Math.abs(Math.round(c.change * 100))}%
+                </span>
+              )}
             </span>
           </li>
         ))}

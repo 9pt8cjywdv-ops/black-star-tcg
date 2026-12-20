@@ -1,5 +1,4 @@
 import "server-only";
-import { CARD_WATCHLIST } from "./card-watchlist";
 import { isSupabaseConfigured } from "./config";
 import { createServiceClient } from "./supabase/server";
 import { StoreError } from "./types";
@@ -118,6 +117,7 @@ export const slugify = (s: string) =>
 export type CardPrice = {
   cardId: string;
   name: string;
+  setId: string;
   setName: string;
   localId: string;
   rarity: string | null;
@@ -132,6 +132,7 @@ export type CardPrice = {
 const toCard = (r: any): CardPrice => ({
   cardId: r.card_id,
   name: r.name,
+  setId: r.set_id,
   setName: r.set_name,
   localId: r.local_id,
   rarity: r.rarity,
@@ -143,23 +144,25 @@ const toCard = (r: any): CardPrice => ({
   updatedAt: r.updated_at,
 });
 
+export type CardMove = CardPrice & { change: number };
+
 export async function priceBoard() {
-  if (!isSupabaseConfigured) return { allTime: [], top: [], rising: [], updatedAt: null as string | null };
-  const { data, error } = await db().from("card_prices").select("*");
+  if (!isSupabaseConfigured) return { top: [] as CardPrice[], risers: [] as CardMove[], fallers: [] as CardMove[], updatedAt: null as string | null };
+  const { data, error } = await db().from("card_prices").select("*").eq("source", "recent");
   if (error) throw new Error(error.message);
   const cards = (data ?? []).map(toCard);
-  const priced = cards.filter((c) => c.usdMarket !== null).sort((a, b) => b.usdMarket! - a.usdMarket!);
-  const allTime = priced.slice(0, 20);
-  const top = priced.filter((c) => c.source === "recent").slice(0, 10);
-  const rising = cards
+  const top = cards
+    .filter((c) => c.usdMarket !== null)
+    .sort((a, b) => b.usdMarket! - a.usdMarket!)
+    .slice(0, 20);
+  // Week-on-month move from Cardmarket: 7-day average vs 30-day average. Cheap cards are left out.
+  const moves = cards
     .filter((c) => c.eurAvg7 !== null && c.eurAvg30 !== null && c.eurAvg30 >= 8)
-    .map((c) => ({ ...c, change: c.eurAvg7! / c.eurAvg30! - 1 }))
-    .filter((c) => c.change >= 0.05)
-    .sort((a, b) => b.change - a.change)
-    .slice(0, 8);
+    .map((c) => ({ ...c, change: c.eurAvg7! / c.eurAvg30! - 1 }));
+  const risers = moves.filter((c) => c.change >= 0.05).sort((a, b) => b.change - a.change).slice(0, 10);
+  const fallers = moves.filter((c) => c.change <= -0.05).sort((a, b) => a.change - b.change).slice(0, 10);
   const updatedAt = cards.reduce<string | null>((m, c) => (!m || c.updatedAt > m ? c.updatedAt : m), null);
-  const complete = cards.some((c) => c.source === "watchlist");
-  return { allTime, top, rising, updatedAt: complete ? updatedAt : null };
+  return { top, risers, fallers, updatedAt };
 }
 
 const TCGDEX = "https://api.tcgdex.net/v2/en";
@@ -204,45 +207,50 @@ async function inBatches<T, R>(items: T[], size: number, fn: (t: T) => Promise<R
  * Refreshes prices of the secret-rare chase cards (numbered above the set size) in the four
  * newest English main sets of the current series, from TCGdex (TCGplayer USD + Cardmarket EUR).
  */
+/**
+ * Refreshes prices of the chase cards (numbered above the set size) in every English main set
+ * released in the last 12 months, from TCGdex (TCGplayer USD + Cardmarket EUR).
+ */
 export async function refreshCardPrices(): Promise<{ cards: number; sets: string[] }> {
   const client = db();
-  const series = await getJson(`${TCGDEX}/series/me`);
-  const sets = (series.sets as any[]).filter((s) => (s.cardCount?.official ?? 0) >= 60).slice(-4);
+  const cutoff = Date.now() - 365 * 24 * 3600_000;
+  const candidates: any[] = [];
+  for (const serie of ["sv", "me"]) {
+    const s = await getJson(`${TCGDEX}/series/${serie}`).catch(() => null);
+    if (s) candidates.push(...(s.sets as any[]).filter((x) => (x.cardCount?.official ?? 0) >= 60));
+  }
   const rows: any[] = [];
-  for (const s of sets) {
-    const set = await getJson(`${TCGDEX}/sets/${encodeURIComponent(s.id)}`);
+  const used: { id: string; name: string }[] = [];
+  for (const c of candidates.slice(-12)) {
+    const set = await getJson(`${TCGDEX}/sets/${encodeURIComponent(c.id)}`).catch(() => null);
+    if (!set?.releaseDate || Date.parse(set.releaseDate) < cutoff) continue;
+    used.push({ id: set.id, name: set.name });
     const official = set.cardCount?.official ?? 0;
-    const chase = (set.cards as any[]).filter((c) => Number(c.localId) > official);
-    const details = await inBatches(chase, 6, (c) => getJson(`${TCGDEX}/cards/${encodeURIComponent(c.id)}`).catch(() => null));
+    const chase = (set.cards as any[]).filter((x) => Number(x.localId) > official);
+    const details = await inBatches(chase, 6, (x) => getJson(`${TCGDEX}/cards/${encodeURIComponent(x.id)}`).catch(() => null));
     for (const d of details) if (d) rows.push(toRow(d, "recent"));
   }
-  const seen = new Set(rows.map((r) => r.card_id));
-  const watch = CARD_WATCHLIST.filter((id) => !seen.has(id));
-  const watched = await inBatches(watch, 6, (id) => getJson(`${TCGDEX}/cards/${encodeURIComponent(id)}`).catch(() => null));
-  for (const d of watched) if (d) rows.push(toRow(d, "watchlist"));
   if (rows.length) {
     const { error } = await client.from("card_prices").upsert(rows, { onConflict: "card_id" });
     if (error) throw new Error(error.message);
-    // Drop cards from sets that have rotated off the board.
-    await client
-      .from("card_prices")
-      .delete()
-      .eq("source", "recent")
-      .not("set_id", "in", `(${sets.map((s) => `"${s.id}"`).join(",")})`);
-    await client
-      .from("card_prices")
-      .delete()
-      .eq("source", "watchlist")
-      .not("card_id", "in", `(${CARD_WATCHLIST.map((id) => `"${id}"`).join(",")})`);
+    // Drop cards from sets older than 12 months, and anything left from the old watchlist.
+    await client.from("card_prices").delete().not("set_id", "in", `(${used.map((s) => `"${s.id}"`).join(",")})`);
+    await client.from("card_prices").delete().eq("source", "watchlist");
   }
-  return { cards: rows.length, sets: sets.map((s) => s.name) };
+  await client.from("app_settings").upsert({ key: "card_prices_scope", value: PRICE_SCOPE, updated_at: new Date().toISOString() });
+  return { cards: rows.length, sets: used.map((s) => s.name) };
 }
+
+/** Bump when the board's card selection changes, so the next page view refreshes at once. */
+const PRICE_SCOPE = "sets-12-months";
 
 /** True if prices are missing or older than a day, and no refresh started in the last 10 minutes. */
 export async function pricesNeedRefresh(updatedAt: string | null): Promise<boolean> {
   if (!isSupabaseConfigured) return false;
-  if (updatedAt && Date.now() - Date.parse(updatedAt) < 24 * 3600_000) return false;
   const client = db();
+  const { data: scope } = await client.from("app_settings").select("value").eq("key", "card_prices_scope").maybeSingle();
+  const current = (scope as any)?.value === PRICE_SCOPE;
+  if (current && updatedAt && Date.now() - Date.parse(updatedAt) < 24 * 3600_000) return false;
   const { data } = await client.from("app_settings").select("value").eq("key", "card_prices_refresh_started").maybeSingle();
   const started = data ? Date.parse((data as any).value) : 0;
   if (Date.now() - started < 10 * 60_000) return false;
