@@ -69,7 +69,7 @@ async function ShopContent({ searchParams }: { searchParams: Search }) {
       <h1 className="mt-2 mb-6 font-display text-4xl font-bold md:text-5xl">{heading}</h1>
 
       {view === "sealed" && !q && (
-        <nav aria-label="Sealed categories" className="-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1 text-sm">
+        <nav aria-label="Sealed categories" className="-mx-1 mb-6 hidden gap-2 overflow-x-auto px-1 pb-1 text-sm lg:flex">
           {([undefined, ...SEALED_TYPES] as (ProductType | undefined)[]).map((t) => {
             const active = type === t;
             return (
@@ -87,7 +87,7 @@ async function ShopContent({ searchParams }: { searchParams: Search }) {
       )}
 
       {view === "singles" && !q && (
-        <nav aria-label="Singles by game" className="-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1 text-sm">
+        <nav aria-label="Singles by game" className="-mx-1 mb-6 hidden gap-2 overflow-x-auto px-1 pb-1 text-sm lg:flex">
           {([undefined, "pokemon", "one-piece", "dragon-ball"] as (keyof typeof GAMES | undefined)[]).map((g) => {
             const active = game === g;
             return (
