@@ -38,18 +38,14 @@ export function CartView() {
 
   const lineFor = (id: string) => quote?.lines.find((l) => l.productId === id);
   const hasProblems = quote?.lines.some((l) => l.problem) ?? false;
-  const toFree = quote ? quote.freeShippingThresholdCents - quote.subtotalCents : null;
 
   return (
     <div className="flex flex-wrap items-start gap-8">
       <section className="flex min-w-0 flex-[999_1_560px] flex-col gap-4" aria-label="Items">
         {quote && (
           <div className="rounded-xl border border-cyan-deep bg-[#11111a] px-4 py-3.5 text-[15px]">
-            {toFree !== null && toFree > 0 ? (
-              <>Add <span className="font-semibold text-gold">{formatZar(toFree)}</span> more to get free shipping.</>
-            ) : (
-              <>You&apos;ve unlocked free shipping.</>
-            )}
+            Orders ship with <span className="font-semibold text-gold">The Courier Guy</span>. We&apos;ll email you the
+            courier cost for your address after you order.
           </div>
         )}
         {items.map((item) => {
@@ -102,7 +98,7 @@ export function CartView() {
         {quote ? (
           <dl className="flex flex-col gap-2 text-[15px]">
             <Row label="Subtotal" value={formatZar(quote.subtotalCents)} />
-            <Row label="Shipping" value={quote.shippingCents === 0 ? "Free" : formatZar(quote.shippingCents)} />
+            <Row label="Shipping" value="Quoted after order" />
             <div className="mt-1 flex justify-between text-xl font-bold">
               <dt>Total</dt>
               <dd className="text-gold">{formatZar(quote.totalCents)}</dd>

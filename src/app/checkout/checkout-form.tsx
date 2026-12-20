@@ -12,7 +12,7 @@ export function CheckoutForm() {
   const { items, ready } = useCart();
   const router = useRouter();
   const [quote, setQuote] = useState<Quote | null>(null);
-  const [method, setMethod] = useState<"courier" | "collection">("courier");
+  const method = "courier" as const;
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -85,23 +85,12 @@ export function CheckoutForm() {
         <fieldset className="card flex flex-col gap-4 p-6">
           <legend className="sr-only">Delivery</legend>
           <h2 className="font-display text-xl font-bold">Delivery</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {(["courier", "collection"] as const).map((m) => (
-              <label
-                key={m}
-                className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 ${method === m ? "border-gold" : "border-line"}`}
-              >
-                <input type="radio" name="shippingMethod" value={m} checked={method === m} onChange={() => setMethod(m)} className="accent-gold" />
-                <span className="flex flex-col">
-                  <span className="font-semibold">{m === "courier" ? "Door-to-door courier" : "Collection point"}</span>
-                  <span className="text-sm text-muted">
-                    {m === "courier" ? "Tracked, 2–4 working days" : "We email the nearest pickup point"}
-                  </span>
-                </span>
-              </label>
-            ))}
-          </div>
-          {method === "courier" && <AddressFields />}
+          <p className="rounded-xl border border-line px-4 py-3 text-sm text-soft">
+            <span className="font-semibold text-text">Door-to-door with The Courier Guy.</span> Tracked delivery anywhere in
+            South Africa. Shipping isn&apos;t charged now: we&apos;ll email you the courier cost for your address after you
+            order.
+          </p>
+          <AddressFields />
         </fieldset>
       </div>
 
@@ -122,7 +111,7 @@ export function CheckoutForm() {
             </ul>
             <dl className="flex flex-col gap-2 border-t border-line pt-4 text-[15px]">
               <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{formatZar(quote.subtotalCents)}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted">Shipping</dt><dd>{quote.shippingCents === 0 ? "Free" : formatZar(quote.shippingCents)}</dd></div>
+              <div className="flex justify-between"><dt className="text-muted">Shipping</dt><dd className="text-right">Quoted after order</dd></div>
               <div className="mt-1 flex justify-between text-xl font-bold"><dt>Total</dt><dd className="text-gold">{formatZar(quote.totalCents)}</dd></div>
             </dl>
           </>

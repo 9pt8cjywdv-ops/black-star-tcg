@@ -7,7 +7,6 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StarBackdrop } from "@/components/star-backdrop";
 import { config, isSupabaseConfigured } from "@/lib/config";
-import { formatZar } from "@/lib/money";
 
 export const metadata: Metadata = {
   metadataBase: new URL(config.siteUrl),
@@ -17,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const freeShipping = `Free shipping on orders over ${formatZar(config.freeShippingThresholdCents)} · Dispatched in 24–48 hours anywhere in South Africa`;
+  const freeShipping = "Shipped with The Courier Guy anywhere in South Africa · Dispatched in 24–48 hours";
   return (
     <html lang="en-ZA">
       <body className="relative isolate min-h-screen">

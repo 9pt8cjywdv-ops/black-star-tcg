@@ -10,9 +10,14 @@ import { getStore } from "@/lib/store";
 import { StoreError, type ShippingAddress } from "@/lib/types";
 import { addressSchema, cartLinesSchema, checkoutSchema, contactSchema, firstIssue } from "@/lib/validation";
 
+/**
+ * Shipping is not charged at checkout. Every order ships with The Courier Guy, and the courier
+ * cost is quoted and invoiced to the customer after the order is placed. A zero flat fee with a
+ * zero threshold makes every order's shipping 0 here and in the database functions.
+ */
 const rules = () => ({
-  freeShippingThresholdCents: config.freeShippingThresholdCents,
-  flatShippingCents: config.flatShippingCents,
+  freeShippingThresholdCents: 0,
+  flatShippingCents: 0,
 });
 
 export type QuoteLine = {
@@ -58,12 +63,15 @@ export async function quoteCart(raw: unknown): Promise<{ ok: true; quote: Quote 
   };
 }
 
+const SHIP_ONLY = "All orders ship with The Courier Guy. Please enter a delivery address.";
+
 export type PlaceOrderResult = { ok: true; redirectUrl: string } | { ok: false; error: string };
 
 export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
   const parsed = checkoutSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
   const input = parsed.data;
+  if (input.shippingMethod !== "courier") return { ok: false, error: SHIP_ONLY };
   try {
     const provider = getPaymentProvider();
     const user = await getCurrentUser();
@@ -95,7 +103,7 @@ export async function saveOrderShipping(orderId: string, _prev: unknown, form: F
   const order = await store.getOrder(orderId);
   if (!order || !user || order.userId !== user.id) return { error: "Order not found" };
 
-  const method = form.get("shippingMethod") === "collection" ? "collection" : "courier";
+  const method = "courier" as const;
   const contact = contactSchema.safeParse({
     email: order.email || user.email,
     customerName: form.get("customerName"),

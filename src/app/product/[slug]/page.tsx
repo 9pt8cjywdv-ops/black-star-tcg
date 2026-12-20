@@ -6,7 +6,6 @@ import { AddToCart } from "@/components/cart/add-to-cart";
 import { ProductCard } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
 import { GAMES, PRODUCT_TYPES } from "@/lib/catalog";
-import { config } from "@/lib/config";
 import { formatZar } from "@/lib/money";
 import { getCatalog, getProductPage } from "@/lib/queries";
 
@@ -84,7 +83,7 @@ async function ProductDetail({ params }: { params: Params }) {
           />
           <dl className="border-t border-line text-[15px]">
             {[
-              ["Shipping", `Free over ${formatZar(config.freeShippingThresholdCents)} · 24–48h dispatch`],
+              ["Shipping", "The Courier Guy · quoted after you order · 24–48h dispatch"],
               ["Set", product.setName ?? "—"],
               ["Type", PRODUCT_TYPES[product.type]],
               ...(product.isPreorder && product.releaseDate ? [["Release date", product.releaseDate]] : []),
