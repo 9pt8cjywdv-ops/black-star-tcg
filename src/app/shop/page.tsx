@@ -85,6 +85,24 @@ async function ShopContent({ searchParams }: { searchParams: Search }) {
         </nav>
       )}
 
+      {view === "singles" && !q && (
+        <nav aria-label="Singles by game" className="-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1 text-sm">
+          {([undefined, "pokemon", "one-piece", "dragon-ball"] as (keyof typeof GAMES | undefined)[]).map((g) => {
+            const active = game === g;
+            return (
+              <Link
+                key={g ?? "all"}
+                href={href({ game: g })}
+                aria-current={active ? "page" : undefined}
+                className={`shrink-0 rounded-full border px-4 py-2 whitespace-nowrap ${active ? "border-gold text-gold" : "border-line text-soft hover:border-muted"}`}
+              >
+                {g ? GAMES[g] : "All singles & graded"}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+
       <div className="flex flex-wrap items-start gap-8">
         <FiltersPanel activeCount={[view !== "all", type, game, inStockOnly].filter(Boolean).length}>
           <FilterGroup title="Section">
