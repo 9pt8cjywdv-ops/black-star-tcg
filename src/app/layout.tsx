@@ -22,7 +22,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
           {/* Blurred copy fills any gap; the sharp copy shows the whole artwork uncropped. */}
           <div className="absolute inset-0 scale-110 bg-[url('/page-bg.webp')] bg-cover bg-center blur-2xl" />
-          <div className="absolute inset-0 bg-[url('/page-bg.webp')] bg-contain bg-center bg-no-repeat" />
+          <div className="absolute inset-0 bg-[url('/page-bg.webp')] bg-cover bg-center bg-no-repeat md:bg-contain" />
           <div className="absolute inset-0 bg-[#0b0b12]/70" />
         </div>
         <CartProvider>
