@@ -123,13 +123,13 @@ export function RipPack({
   }
 
   return (
-    <div className="flex flex-col items-center gap-4" style={{ ["--glow" as string]: tier.color }}>
-      <div className="relative flex h-[22rem] w-60 items-end justify-center">
+    <div className="isolate flex flex-col items-center gap-4" style={{ ["--glow" as string]: tier.color }}>
+      <div className="relative mt-24 flex h-[22rem] w-60 items-end justify-center">
         {/* Screen flash for the big ones */}
         {stage === "shown" && tier.key === "legendary" && <div aria-hidden className="bst-flash pointer-events-none fixed inset-0 z-40 bg-white" />}
 
         {/* Light pouring out of the opened pack */}
-        {opened && <div aria-hidden className="bst-beams pointer-events-none absolute bottom-24 left-1/2 h-72 w-72 -translate-x-1/2" />}
+        {opened && <div aria-hidden className="bst-beams pointer-events-none absolute bottom-28 left-1/2 h-80 w-80" />}
 
         {/* The card: rises out of the pack face down, then flips */}
         {card && (stage === "rising" || stage === "shown") && (

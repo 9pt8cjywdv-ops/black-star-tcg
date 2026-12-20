@@ -122,7 +122,7 @@ body {
 .bst-back { transform: rotateY(180deg); }
 .bst-shine::after {
   content: ""; position: absolute; inset: 0; width: 40%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.35), transparent);
   animation: bst-shine-move 1.4s ease-in-out 0.5s 2;
 }
 .bst-spark { animation: bst-spark 1s ease-out forwards; }
