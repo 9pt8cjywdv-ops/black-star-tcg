@@ -25,7 +25,7 @@ export default function RafflePage() {
       <span className="eyebrow text-gold">Monthly raffle</span>
       <h1 className="mt-2 font-display text-4xl font-bold md:text-5xl">Spend R{RAND_PER_ENTRY}, get an entry.</h1>
       <p className="mt-3 max-w-2xl text-soft">
-        Every R{RAND_PER_ENTRY} of products in a paid order earns one entry into this week&apos;s raffle. Entries are
+        Every R{RAND_PER_ENTRY} of products in a paid order earns one entry into this month&apos;s raffle. Entries are
         added automatically when your payment goes through, and the more you spend the more entries you get. Nothing
         to buy separately and no extra cost.{" "}
         <Link href="/policies/raffle" className="text-gold underline">Raffle rules</Link>
