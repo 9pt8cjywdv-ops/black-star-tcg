@@ -35,7 +35,7 @@ const POLICIES: Record<string, { title: string; body: string[] }> = {
     ],
   },
   raffle: {
-    title: "Weekly raffle rules",
+    title: "Monthly raffle rules",
     body: [
       `Promoter: ${BUSINESS.legalName}, trading as Black Star TCG. This is a promotional competition run under section 36 of the Consumer Protection Act and its regulations.`,
       "How to enter: every paid order placed on blackstartcg.co.za while a raffle is open earns one entry for every full R500 of products in the order (for example R1,200 earns 2 entries). Shipping does not count. Entries are added automatically when payment is confirmed. There is no charge to enter, and no prices are raised for the raffle.",

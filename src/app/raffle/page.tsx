@@ -7,7 +7,7 @@ import { ProductImage } from "@/components/product-image";
 import { formatZar } from "@/lib/money";
 import { featuredRaffle, RAND_PER_ENTRY, rafflePhase, type Raffle } from "@/lib/raffles";
 
-export const metadata: Metadata = { title: "Weekly raffle" };
+export const metadata: Metadata = { title: "Monthly raffle" };
 
 const sast = (iso: string) =>
   new Date(iso).toLocaleString("en-ZA", {
@@ -22,7 +22,7 @@ const sast = (iso: string) =>
 export default function RafflePage() {
   return (
     <div className="container-bst pt-8 pb-12">
-      <span className="eyebrow text-gold">Weekly raffle</span>
+      <span className="eyebrow text-gold">Monthly raffle</span>
       <h1 className="mt-2 font-display text-4xl font-bold md:text-5xl">Spend R{RAND_PER_ENTRY}, get an entry.</h1>
       <p className="mt-3 max-w-2xl text-soft">
         Every R{RAND_PER_ENTRY} of products in a paid order earns one entry into this week&apos;s raffle. Entries are
@@ -43,7 +43,7 @@ async function Current() {
   return (
     <>
       {current ? <RaffleHero raffle={current} /> : (
-        <div className="card mt-8 p-6 text-soft">The next raffle prize goes up soon. Check back this week.</div>
+        <div className="card mt-8 p-6 text-soft">The next raffle prize goes up soon. Check back soon.</div>
       )}
       {past.length > 0 && (
         <>
@@ -81,7 +81,7 @@ function RaffleHero({ raffle }: { raffle: Raffle }) {
       </div>
       <div className="flex flex-col gap-4">
         <span className="eyebrow text-cyan">
-          {phase === "open" ? "This week's prize" : phase === "upcoming" ? "Next prize" : phase === "drawn" ? "Winner drawn" : "Entries closed · draw coming up"}
+          {phase === "open" ? "This month's prize" : phase === "upcoming" ? "Next prize" : phase === "drawn" ? "Winner drawn" : "Entries closed · draw coming up"}
         </span>
         <h2 className="font-display text-3xl font-bold">{raffle.title}</h2>
         {raffle.prizeValueCents > 0 && (

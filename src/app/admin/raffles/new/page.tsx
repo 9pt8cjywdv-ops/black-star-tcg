@@ -15,10 +15,10 @@ export default function NewRaffle() {
   );
 }
 
-/** Default: open now, close next Sunday 20:00 SAST. */
-function nextSunday20(now: Date): string {
+/** Default: open now, close 30 days later at 20:00 SAST. */
+function in30Days20(now: Date): string {
   const sast = new Date(now.getTime() + 2 * 3600_000);
-  const days = (7 - sast.getUTCDay()) % 7 || 7;
+  const days = 30;
   const d = new Date(Date.UTC(sast.getUTCFullYear(), sast.getUTCMonth(), sast.getUTCDate() + days, 18, 0));
   return d.toISOString();
 }
@@ -31,7 +31,7 @@ async function Form() {
     <RaffleForm
       raffle={null}
       products={products.map((p) => ({ id: p.id, name: p.name }))}
-      times={{ startsAt: isoToSastInput(now.toISOString()), endsAt: isoToSastInput(nextSunday20(now)) }}
+      times={{ startsAt: isoToSastInput(now.toISOString()), endsAt: isoToSastInput(in30Days20(now)) }}
     />
   );
 }

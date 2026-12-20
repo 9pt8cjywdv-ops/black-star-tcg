@@ -145,7 +145,7 @@ export function CheckoutForm() {
               </div>
               {Math.floor(quote.subtotalCents / 50_000) > 0 && (
                 <div className="flex justify-between gap-3 text-sm">
-                  <dt className="text-muted">Weekly raffle</dt>
+                  <dt className="text-muted">Monthly raffle</dt>
                   <dd className="text-right text-gold">
                     {Math.floor(quote.subtotalCents / 50_000)} {Math.floor(quote.subtotalCents / 50_000) === 1 ? "entry" : "entries"}
                   </dd>

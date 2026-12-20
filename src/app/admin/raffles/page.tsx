@@ -29,7 +29,7 @@ export default function AdminRaffles() {
 async function Table() {
   await connection();
   const raffles = await listRaffles({ includeCancelled: true });
-  if (!raffles.length) return <p className="text-muted">No raffles yet. Add this week&apos;s prize to get started.</p>;
+  if (!raffles.length) return <p className="text-muted">No raffles yet. Add this month&apos;s prize to get started.</p>;
   return (
     <div className="overflow-x-auto rounded-2xl border border-line">
       <table className="w-full min-w-[760px] text-left text-sm">

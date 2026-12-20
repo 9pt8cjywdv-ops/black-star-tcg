@@ -19,7 +19,7 @@ export function SiteFooter() {
           <Link href="/shop?view=singles" className="hover:text-gold">Singles &amp; graded</Link>
           <Link href="/shop?view=preorders" className="hover:text-gold">Pre-orders</Link>
           <Link href="/auctions" className="hover:text-gold">Auction house</Link>
-          <Link href="/raffle" className="hover:text-gold">Weekly raffle</Link>
+          <Link href="/raffle" className="hover:text-gold">Monthly raffle</Link>
         </div>
         <div className="flex flex-col gap-2">
           <span className="font-semibold text-text">Help</span>
