@@ -37,7 +37,7 @@ async function Overview() {
     ["To ship", String(toShip.length), "/admin/orders?status=paid"],
     ["Awaiting payment", String(unpaid.length), "/admin/orders?status=pending_payment"],
     ["Paid revenue", formatZar(revenue), "/admin/orders"],
-    ["Donations collected", formatZar(donated), "/admin/orders"],
+    ["Donations collected", formatZar(donated), "/admin/donations"],
     ["Live lots", String(lots.filter((l) => lotPhase(l) === "live").length), "/admin/auctions"],
   ];
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BUSINESS, CHARITY } from "@/lib/business";
+import { BUSINESS, CHARITY, charityNumbers } from "@/lib/business";
 
 export const metadata: Metadata = {
   title: "About us",
@@ -26,7 +26,8 @@ export default function AboutPage() {
         </p>
         <p>
           We support <strong className="text-text">{CHARITY.name}</strong>, {CHARITY.blurb}. At checkout you can choose to add a donation of
-          R10 or more. It&apos;s entirely optional.
+          R10 or more. It&apos;s entirely optional, every rand goes to {CHARITY.name}, and you can ask for a Section 18A tax certificate.
+          {charityNumbers() && <span className="mt-1 block text-sm text-muted">{CHARITY.name}: {charityNumbers()}</span>}
         </p>
       </div>
 

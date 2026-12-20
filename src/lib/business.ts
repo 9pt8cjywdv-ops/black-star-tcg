@@ -23,6 +23,35 @@ export const CHARITY = {
   blurb: "a registered non-profit company (NPC) that supports homes for disadvantaged children",
   minCents: 1000,
   presetsCents: [1000, 5000, 10000],
+  /** Department of Social Development NPO number, if registered. */
+  npoNumber: "",
+  /**
+   * Printed on Section 18A certificates. Certificates can't be issued until the registered name,
+   * address and Section 18A (PBO) reference number are filled in.
+   */
+  s18a: {
+    // From SARS's approval letter of 23 April 2026 (case 574994577).
+    registeredName: "Limitless Tomorrow",
+    address: "7 Mount Oklahoma Street, Midlands Estate, Centurion, 1692",
+    /** SARS exemption reference number, used as the Section 18A (PBO) number. Section 18A effective 2026-04-23. */
+    pboNumber: "930089239",
+    /** CIPC registration number (NPC), not on the SARS letter. */
+    npcRegistration: "",
+    taxNumber: "9303808266",
+    signatory: "",
+  },
 } as const;
+
+/** "NPC 2020/123456/08 · NPO 123-456" once the numbers are filled in, else "". */
+export const charityNumbers = () =>
+  [
+    CHARITY.s18a.npcRegistration && `NPC ${CHARITY.s18a.npcRegistration}`,
+    CHARITY.npoNumber && `NPO ${CHARITY.npoNumber}`,
+    CHARITY.s18a.pboNumber && `PBO ${CHARITY.s18a.pboNumber}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+export const s18aReady = () => Boolean(CHARITY.s18a.registeredName && CHARITY.s18a.address && CHARITY.s18a.pboNumber);
 
 export const ADDRESS_ONE_LINE = BUSINESS.address.join(", ");

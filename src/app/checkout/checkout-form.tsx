@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { PickupFields } from "@/components/pickup-fields";
 import { useCart } from "@/components/cart/cart-context";
-import { CHARITY } from "@/lib/business";
+import { CHARITY, charityNumbers } from "@/lib/business";
 import { formatZar } from "@/lib/money";
 import { placeOrder, quoteCart, quoteShipping, type Quote, type ShippingQuote } from "./actions";
 
@@ -22,6 +22,10 @@ export function CheckoutForm() {
   const otherCents = Math.round(Number(otherRand) || 0) * 100;
   const donationCents = give === "other" ? otherCents : give;
   const donationBad = give === "other" && otherRand !== "" && otherCents < CHARITY.minCents;
+  const giving = donationCents >= CHARITY.minCents;
+  const [wantsCert, setWantsCert] = useState(false);
+  const [donorType, setDonorType] = useState<"individual" | "company" | "trust">("individual");
+  const [idType, setIdType] = useState<"sa_id" | "passport">("sa_id");
   const [target, setTarget] = useState<{ service: "pudo" | "postnet"; terminalId: string } | null>(null);
   const [shipResult, setShipResult] = useState<{ key: string; quote: ShippingQuote | null; note: string | null } | null>(null);
   const shipKey = target ? JSON.stringify([target, items.map((i) => [i.productId, i.quantity])]) : "";
@@ -84,7 +88,19 @@ export function CheckoutForm() {
               }
             : null,
         items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
-        donationCents: donationCents >= CHARITY.minCents ? donationCents : 0,
+        donationCents: giving ? donationCents : 0,
+        s18a:
+          giving && wantsCert
+            ? {
+                donorType,
+                donorName: get("s18aName"),
+                idType: donorType === "individual" ? idType : "registration",
+                idCountry: get("s18aCountry") || "South Africa",
+                idNumber: get("s18aId"),
+                taxNumber: get("s18aTax"),
+                address: get("s18aAddress"),
+              }
+            : null,
       });
       if (result.ok) {
         // The gateway's payment page is on another site.
@@ -131,6 +147,8 @@ export function CheckoutForm() {
           <h2 className="font-display text-xl font-bold">Add a donation? <span className="text-base font-normal text-muted">(optional)</span></h2>
           <p className="text-sm text-soft">
             Black Star TCG supports <strong className="text-text">{CHARITY.name}</strong>, {CHARITY.blurb}. Add R10 or more to your order if you&apos;d like to help.
+            Every rand donated goes to {CHARITY.name}, and you can ask for a Section 18A tax certificate.
+            {charityNumbers() && <span className="mt-1 block text-xs text-muted">{CHARITY.name}: {charityNumbers()}</span>}
           </p>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Donation amount">
             {[0, ...CHARITY.presetsCents, "other" as const].map((v) => {
@@ -165,6 +183,61 @@ export function CheckoutForm() {
               />
               {donationBad && <span className="text-sm text-danger">Donations start at R10</span>}
             </label>
+          )}
+          {giving && (
+            <label className="flex items-start gap-3 text-sm">
+              <input type="checkbox" checked={wantsCert} onChange={(e) => setWantsCert(e.target.checked)} className="mt-1 size-4 accent-[var(--color-gold)]" />
+              <span>
+                <span className="font-semibold text-text">I&apos;d like a Section 18A tax certificate</span>
+                <span className="block text-muted">So you can claim the donation on your tax return. We email it to you after payment.</span>
+              </span>
+            </label>
+          )}
+          {giving && wantsCert && (
+            <div className="grid gap-3 rounded-xl border border-line p-4 sm:grid-cols-2">
+              <label className="label">
+                Donating as
+                <select className="field" value={donorType} onChange={(e) => setDonorType(e.target.value as typeof donorType)}>
+                  <option value="individual">An individual</option>
+                  <option value="company">A company</option>
+                  <option value="trust">A trust</option>
+                </select>
+              </label>
+              <label className="label">
+                {donorType === "individual" ? "Full name" : "Registered name"}
+                <input name="s18aName" required className="field" autoComplete={donorType === "individual" ? "name" : "organization"} />
+              </label>
+              {donorType === "individual" && (
+                <label className="label">
+                  ID type
+                  <select className="field" value={idType} onChange={(e) => setIdType(e.target.value as typeof idType)}>
+                    <option value="sa_id">South African ID</option>
+                    <option value="passport">Passport</option>
+                  </select>
+                </label>
+              )}
+              <label className="label">
+                {donorType === "individual" ? (idType === "sa_id" ? "ID number" : "Passport number") : "Registration number"}
+                <input name="s18aId" required className="field" inputMode={donorType === "individual" && idType === "sa_id" ? "numeric" : "text"} />
+              </label>
+              {donorType === "individual" && idType === "passport" && (
+                <label className="label">
+                  Country of issue
+                  <input name="s18aCountry" required className="field" autoComplete="country-name" />
+                </label>
+              )}
+              <label className="label">
+                Income tax number <span className="font-normal text-muted">(optional)</span>
+                <input name="s18aTax" className="field" inputMode="numeric" />
+              </label>
+              <label className="label sm:col-span-2">
+                Address
+                <textarea name="s18aAddress" required rows={2} className="field" autoComplete="street-address" />
+              </label>
+              <p className="text-xs text-muted sm:col-span-2">
+                SARS requires these details on every Section 18A certificate. We use them only for your certificate and the charity&apos;s report to SARS.
+              </p>
+            </div>
           )}
         </fieldset>
       </div>

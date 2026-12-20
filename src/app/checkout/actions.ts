@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { CHARITY } from "@/lib/business";
+import { s18aSchema, saveS18aRequest, type S18aInput } from "@/lib/s18a";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { config } from "@/lib/config";
@@ -146,6 +147,13 @@ function donationFrom(raw: unknown): number | { error: string } {
 export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
   const donation = donationFrom((raw as { donationCents?: unknown } | null)?.donationCents);
   if (typeof donation !== "number") return { ok: false, error: donation.error };
+  const rawS18a = (raw as { s18a?: unknown } | null)?.s18a;
+  let s18a: S18aInput | null = null;
+  if (donation > 0 && rawS18a) {
+    const r = s18aSchema.safeParse(rawS18a);
+    if (!r.success) return { ok: false, error: firstIssue(r.error) };
+    s18a = r.data;
+  }
   const parsed = checkoutSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
   const input = parsed.data;
@@ -170,6 +178,7 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
       charge(shipping.cents),
     );
     if (donation > 0) order = await store.setOrderDonation(order.id, donation);
+    if (s18a) await saveS18aRequest(order.id, s18a);
     const { redirectUrl } = await provider.startPayment(order);
     return { ok: true, redirectUrl };
   } catch (e) {
