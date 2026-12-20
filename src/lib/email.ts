@@ -87,6 +87,15 @@ const firstName = (name: string) => esc(name.trim().split(/\s+/)[0] || "there");
 /* ------------------------------------------------------------------ order emails */
 
 export async function emailOrderPaid(order: Order) {
+  if (order.source === "pack" && order.shippingMethod === "collection") {
+    const html = layout(`Your packs are ready, ${order.orderNumber}`, [
+      p(`Hi ${firstName(order.customerName)}, thanks for your payment. Your digital packs are waiting for you.`),
+      orderTable(order),
+      button(site("/packs/mine"), "Rip your packs"),
+    ].join(""));
+    await sendEmail({ key: `order-paid:${order.id}`, to: order.email, subject: `Your Black Star TCG packs are ready to rip`, html });
+    return;
+  }
   const entries = Math.floor(order.subtotalCents / 50_000);
   const html = layout(`Thanks for your order, ${order.orderNumber}`, [
     p(`Hi ${firstName(order.customerName)}, we've received your payment. We pack and dispatch within 2 working days and will email your tracking number as soon as it ships.`),

@@ -26,7 +26,7 @@ async function Redirect({ params }: { params: Params }) {
   if (!/^[0-9a-f-]{36}$/i.test(orderId)) notFound();
   const order = await getStore().getOrder(orderId);
   if (!order) notFound();
-  if (order.source === "auction") {
+  if (order.source === "auction" || order.source === "pack") {
     const user = await getCurrentUser();
     if (!user) redirect(`/login?next=/checkout/pay/${orderId}`);
     if (user.id !== order.userId) notFound();

@@ -33,7 +33,7 @@ async function PayContent({ params, searchParams }: { params: Params; searchPara
   if (!found) notFound();
   // If they paid and then came back here, Yoco knows.
   const order = await confirmYocoOrder(found);
-  if (order.source === "auction") {
+  if (order.source === "auction" || order.source === "pack") {
     const user = await getCurrentUser();
     if (!user) redirect(`/login?next=/checkout/pay/${orderId}`);
     if (user.id !== order.userId) notFound();

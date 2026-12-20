@@ -35,7 +35,7 @@ export type Order = {
   email: string;
   customerName: string;
   phone: string;
-  source: "shop" | "auction";
+  source: "shop" | "auction" | "pack";
   auctionId: string | null;
   shippingMethod: ShippingMethod | null;
   shippingAddress: ShippingAddress | null;

@@ -73,3 +73,21 @@ body {
 @utility eyebrow {
   @apply text-xs font-semibold tracking-[0.12em] uppercase;
 }
+
+/* Digital pack reveal */
+@keyframes bst-shake {
+  0%, 100% { transform: rotate(0) scale(1); }
+  20% { transform: rotate(-4deg) scale(1.03); }
+  40% { transform: rotate(4deg) scale(1.05); }
+  60% { transform: rotate(-3deg) scale(1.07); }
+  80% { transform: rotate(3deg) scale(1.1); filter: brightness(1.6); }
+}
+@keyframes bst-flip {
+  from { transform: perspective(800px) rotateY(90deg) scale(0.9); }
+  to { transform: perspective(800px) rotateY(0) scale(1); }
+}
+.bst-shake { animation: bst-shake 0.4s ease-in-out infinite; }
+.bst-flip { animation: bst-flip 0.6s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .bst-shake, .bst-flip { animation: none; }
+}

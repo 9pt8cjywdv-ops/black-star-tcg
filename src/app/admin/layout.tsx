@@ -16,6 +16,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link href="/admin/orders" className="hover:text-gold">Orders</Link>
           <Link href="/admin/auctions" className="hover:text-gold">Auctions</Link>
           <Link href="/admin/raffles" className="hover:text-gold">Raffles</Link>
+          <Link href="/admin/packs" className="hover:text-gold">Packs</Link>
           <Link href="/admin/news" className="hover:text-gold">News</Link>
           <Link href="/admin/subscribers" className="hover:text-gold">Newsletter</Link>
           <Link href="/admin/sell" className="hover:text-gold">Sell requests</Link>

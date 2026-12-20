@@ -30,6 +30,8 @@ async function SuccessContent({ params }: { params: Params }) {
   // Back from Yoco: ask Yoco directly rather than trusting the return link.
   const order = await confirmYocoOrder(found);
   const paid = order.status !== "pending_payment";
+  // Pack purchases have nothing to ship: the packs are waiting to be ripped.
+  const packBuy = order.source === "pack" && order.shippingMethod === "collection";
   return (
     <div className="flex flex-col gap-6">
       {paid && order.source === "shop" && <ClearCart />}
@@ -38,7 +40,9 @@ async function SuccessContent({ params }: { params: Params }) {
         <span className="eyebrow text-cyan">Order {order.orderNumber} · {STATUS_LABELS[order.status]}</span>
         <h1 className="mt-2 font-display text-4xl font-bold">{paid ? "Thank you, your order is in." : "Payment not completed yet"}</h1>
         <p className="mt-3 text-soft">
-          {paid
+          {paid && packBuy
+            ? "Your packs are ready to rip."
+            : paid
             ? `We'll email ${order.email || "you"} when it ships. Orders leave within 24–48 hours.`
             : order.paymentProvider === "yoco" || order.paymentProvider === "payfast"
               ? "Confirming your payment. This usually takes a few seconds and the page updates by itself."
@@ -50,6 +54,7 @@ async function SuccessContent({ params }: { params: Params }) {
       </div>
       <div className="flex flex-wrap gap-3">
         {!paid && <Link href={`/checkout/pay/${order.id}`} className="btn-gold">Finish payment</Link>}
+        {paid && order.source === "pack" && <Link href="/packs/mine" className="btn-gold">{packBuy ? "Rip your packs" : "Your cards"}</Link>}
         <Link href="/shop" className="btn-ghost">Keep shopping</Link>
       </div>
     </div>

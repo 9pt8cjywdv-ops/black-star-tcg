@@ -230,7 +230,7 @@ export async function completeTestPayment(orderId: string) {
   const store = getStore();
   const order = await store.getOrder(orderId);
   if (!order) throw new StoreError("Order not found");
-  if (order.source === "auction") {
+  if (order.source === "auction" || order.source === "pack") {
     const user = await getCurrentUser();
     if (!user || user.id !== order.userId) throw new StoreError("Order not found");
   }
@@ -245,7 +245,7 @@ export async function startOrderPayment(orderId: string) {
   const store = getStore();
   const order = await store.getOrder(orderId);
   if (!order) throw new StoreError("Order not found");
-  if (order.source === "auction") {
+  if (order.source === "auction" || order.source === "pack") {
     const user = await getCurrentUser();
     if (!user || user.id !== order.userId) throw new StoreError("Order not found");
   }

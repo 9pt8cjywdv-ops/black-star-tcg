@@ -23,7 +23,8 @@ async function Overview() {
     store.listLots({ includeDrafts: true }),
   ]);
   const preorders = await store.listProducts({ view: "preorders", includeInactive: true });
-  const toShip = orders.filter((o) => o.status === "paid");
+  // Digital pack purchases have nothing to ship.
+  const toShip = orders.filter((o) => o.status === "paid" && !(o.source === "pack" && o.shippingMethod === "collection"));
   const unpaid = orders.filter((o) => o.status === "pending_payment");
   const stockIssues = orders.filter((o) => o.fulfilmentNote?.startsWith("STOCK SHORT"));
   const lowStock = [...products, ...preorders].filter((p) => p.isActive && p.stock <= 2);

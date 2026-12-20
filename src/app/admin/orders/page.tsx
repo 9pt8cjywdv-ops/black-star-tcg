@@ -46,7 +46,7 @@ async function OrderList({ searchParams }: { searchParams: Search }) {
                 <span className="font-semibold text-gold">{o.orderNumber}</span>
                 <span className="text-soft">{o.customerName || o.email || "—"}</span>
                 <span className="text-sm text-muted">{new Date(o.createdAt).toLocaleString("en-ZA", { timeZone: "Africa/Johannesburg" })}</span>
-                <span className="text-sm">{o.source === "auction" ? "Auction" : "Shop"}</span>
+                <span className="text-sm">{o.source === "auction" ? "Auction" : o.source === "pack" ? (o.shippingMethod === "collection" ? "Digital packs" : "Pack card to ship") : "Shop"}</span>
                 <span className={`text-sm font-semibold ${o.status === "paid" ? "text-cyan" : ""}`}>{STATUS_LABELS[o.status]}</span>
                 {o.fulfilmentNote?.startsWith("STOCK SHORT") && <span className="text-sm font-semibold text-danger">Stock short</span>}
                 {o.donationCents > 0 && <span className="text-sm text-gold">+{formatZar(o.donationCents)} donation</span>}
