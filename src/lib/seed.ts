@@ -3,7 +3,7 @@
 // at R17.46/USD and R18.86/EUR); stock levels are placeholders. Set your own in the admin.
 import type { Product } from "./catalog";
 
-type SeedProduct = Omit<Product, "id" | "isActive" | "sortOrder" | "compareAtCents" | "releaseDate"> & {
+type SeedProduct = Omit<Product, "id" | "isActive" | "sortOrder" | "compareAtCents" | "releaseDate" | "stockNote"> & {
   compareAtCents?: number;
   releaseDate?: string;
 };

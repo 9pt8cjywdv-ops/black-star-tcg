@@ -100,7 +100,7 @@ describe("shop views", () => {
   const p = (over: Partial<Product>): Product => ({
     id: "x", slug: "x", name: "Flowing Fists Booster Box", description: "", game: "pokemon", type: "booster-box",
     language: "English", setName: "Mega Evolution", imageUrl: null, priceCents: 1, compareAtCents: null, stock: 1,
-    isPreorder: false, releaseDate: null, isFeatured: false, isActive: true, sortOrder: 0, ...over,
+    isPreorder: false, releaseDate: null, stockNote: null, isFeatured: false, isActive: true, sortOrder: 0, ...over,
   });
   it("keeps pre-orders out of the main shop and in their own view", () => {
     expect(matchesFilter(p({ isPreorder: true }), { view: "all" })).toBe(false);

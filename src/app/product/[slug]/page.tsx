@@ -37,9 +37,11 @@ async function ProductDetail({ params }: { params: Params }) {
     ? product.stock > 0
       ? "Pre-order open"
       : "Pre-order allocation full"
-    : product.stock < 1
-      ? "Sold out"
-      : `${product.stock} in stock`;
+    : product.stockNote
+      ? product.stockNote
+      : product.stock < 1
+        ? "Sold out"
+        : `${product.stock} in stock`;
 
   return (
     <div className="container-bst pt-8 pb-12">

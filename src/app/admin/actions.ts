@@ -58,6 +58,7 @@ const productSchema = z.object({
     .trim()
     .transform((v) => v || null)
     .refine((v) => v === null || /^\d{4}-\d{2}-\d{2}$/.test(v), "Release date must be a date"),
+  stockNote: z.string().trim().max(60).transform((v) => v || null),
   sortOrder: z.coerce.number().int().min(-10_000).max(10_000),
 });
 
@@ -97,6 +98,7 @@ export async function saveProductAction(id: string | null, _prev: FormState, for
       stock: d.stock,
       isPreorder: form.get("isPreorder") === "on",
       releaseDate: d.releaseDate,
+      stockNote: d.stockNote,
       isFeatured: form.get("isFeatured") === "on",
       isActive: form.get("isActive") === "on",
       sortOrder: d.sortOrder,

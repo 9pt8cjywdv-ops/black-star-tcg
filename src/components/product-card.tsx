@@ -6,6 +6,7 @@ import { ProductImage } from "./product-image";
 
 function tagFor(p: Product): string {
   if (p.isPreorder) return "Pre-order";
+  if (p.stockNote) return p.stockNote;
   if (p.stock < 1) return "Sold out";
   return `${p.stock} in stock`;
 }

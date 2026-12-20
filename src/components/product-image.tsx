@@ -10,7 +10,7 @@ export function ProductImage({ src, alt, sizes, priority = false, className = ""
     );
   }
   if (src.startsWith("/")) {
-    return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={`object-contain ${className}`} />;
+    return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} quality={90} className={`object-contain ${className}`} />;
   }
   // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded photos from any host
   return <img src={src} alt={alt} loading={priority ? "eager" : "lazy"} className={`h-full w-full object-contain ${className}`} />;

@@ -45,6 +45,7 @@ export class MemoryStore implements DataStore {
         id,
         compareAtCents: p.compareAtCents ?? null,
         releaseDate: p.releaseDate ?? null,
+        stockNote: null,
         isActive: true,
         sortOrder: i,
       });

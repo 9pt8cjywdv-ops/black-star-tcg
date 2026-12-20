@@ -79,6 +79,10 @@ export function ProductForm({ product, allowUpload }: { product: Product | null;
         <input name="releaseDate" type="date" defaultValue={product?.releaseDate ?? ""} className="field" />
       </label>
       <label className="label">
+        Stock note (shown instead of the stock count, e.g. Available January)
+        <input name="stockNote" maxLength={60} defaultValue={product?.stockNote ?? ""} className="field" />
+      </label>
+      <label className="label">
         Image URL
         <input name="imageUrl" defaultValue={product?.imageUrl ?? ""} className="field" />
       </label>

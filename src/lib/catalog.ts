@@ -45,6 +45,8 @@ export type Product = {
   stock: number;
   isPreorder: boolean;
   releaseDate: string | null;
+  /** Shown in place of the stock count, e.g. "Available January". */
+  stockNote: string | null;
   isFeatured: boolean;
   isActive: boolean;
   sortOrder: number;
