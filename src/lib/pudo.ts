@@ -18,7 +18,29 @@ const BASES = [
 let workingBase: string | null = null;
 const apiKey = () => (process.env.PUDO_API_KEY || process.env.Pudo_Api_Key || "").trim();
 /** Parcels are dropped at any Pudo kiosk/locker: K0000 is The Courier Guy's generic drop-off ID. */
-const ORIGIN_ID = () => (process.env.PUDO_ORIGIN_TERMINAL || "K0000").trim();
+const ORIGIN_SET = () => (process.env.PUDO_ORIGIN_TERMINAL || "").trim();
+/** Where parcels are dropped off: the Sasol Midstream Ridge Pudo locker. */
+const DROP_OFF = { lat: -25.9165, lng: 28.1945, match: /sasol/i };
+let originCache: string | null = null;
+
+/** The drop-off locker's code: PUDO_ORIGIN_TERMINAL, else the Sasol locker nearest Midstream Ridge. */
+async function originId(): Promise<string> {
+  if (ORIGIN_SET()) return ORIGIN_SET();
+  if (originCache) return originCache;
+  try {
+    const near = await pickupPoints(`lat=${DROP_OFF.lat}&lng=${DROP_OFF.lng}&order_closest=true`);
+    console.log("Lockers nearest Midstream:", near.slice(0, 8).map((l) => `${l.code} ${l.name} (${l.address})`).join(" | "));
+    const pick = near.slice(0, 8).find((l) => DROP_OFF.match.test(l.name));
+    if (pick) {
+      originCache = pick.code;
+      console.log("Drop-off locker:", pick.code, pick.name);
+      return pick.code;
+    }
+  } catch (e) {
+    console.error("Couldn't find the drop-off locker", e);
+  }
+  return "K0000";
+}
 const PROVIDER = "tcg-locker";
 
 export type Locker = { code: string; name: string; address: string; lat: number; lng: number };
@@ -105,7 +127,15 @@ export async function searchLockers(q: { text?: string; lat?: number; lng?: numb
     }
     const text = (q.text ?? "").trim();
     if (text.length < 2) return [];
-    return (await pickupPoints(`search=${encodeURIComponent(text)}`)).slice(0, limit);
+    const direct = await pickupPoints(`search=${encodeURIComponent(text)}`);
+    if (direct.length) return direct.slice(0, limit);
+    // "Sasol Midstream" etc.: search the longest word, keep lockers matching every word.
+    const words = text.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
+    if (words.length < 2) return [];
+    const longest = [...words].sort((a, b) => b.length - a.length)[0];
+    return (await pickupPoints(`search=${encodeURIComponent(longest)}`))
+      .filter((l) => words.every((w) => `${l.name} ${l.address}`.toLowerCase().includes(w)))
+      .slice(0, limit);
   } catch (e) {
     console.error("Pudo locker search failed", e);
     return [];
@@ -127,7 +157,7 @@ export async function lockerRate(
     const raw = (await shiplogic("/rates", {
       method: "POST",
       body: JSON.stringify({
-        collection_pickup_point_id: ORIGIN_ID(),
+        collection_pickup_point_id: await originId(),
         collection_pickup_point_provider: PROVIDER,
         delivery_pickup_point_id: toCode,
         delivery_pickup_point_provider: PROVIDER,
