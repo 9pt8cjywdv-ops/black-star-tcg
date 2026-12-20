@@ -11,12 +11,23 @@ export const PRODUCT_TYPES = {
   "booster-pack": "Booster pack",
   blister: "Blister",
   "etb-tin": "ETB / tin",
+  upc: "Ultra-Premium Collection",
+  "premium-collection": "Premium collection",
+  "figure-box": "Figure box",
   single: "Single",
   graded: "Graded slab",
 } as const;
 export type ProductType = keyof typeof PRODUCT_TYPES;
 
-export const SEALED_TYPES: ProductType[] = ["booster-box", "booster-pack", "blister", "etb-tin"];
+export const SEALED_TYPES: ProductType[] = [
+  "booster-box",
+  "booster-pack",
+  "blister",
+  "etb-tin",
+  "upc",
+  "premium-collection",
+  "figure-box",
+];
 export const SINGLES_TYPES: ProductType[] = ["single", "graded"];
 
 export type Product = {

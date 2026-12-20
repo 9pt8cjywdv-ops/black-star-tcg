@@ -67,6 +67,24 @@ async function ShopContent({ searchParams }: { searchParams: Search }) {
       </nav>
       <h1 className="mt-2 mb-6 font-display text-4xl font-bold md:text-5xl">{heading}</h1>
 
+      {view === "sealed" && !q && (
+        <nav aria-label="Sealed categories" className="-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1 text-sm">
+          {([undefined, ...SEALED_TYPES] as (ProductType | undefined)[]).map((t) => {
+            const active = type === t;
+            return (
+              <Link
+                key={t ?? "all"}
+                href={href({ type: t })}
+                aria-current={active ? "page" : undefined}
+                className={`shrink-0 rounded-full border px-4 py-2 whitespace-nowrap ${active ? "border-gold text-gold" : "border-line text-soft hover:border-muted"}`}
+              >
+                {t ? PRODUCT_TYPES[t] : "All sealed"}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+
       <div className="flex flex-wrap items-start gap-8">
         <FiltersPanel activeCount={[view !== "all", type, game, inStockOnly].filter(Boolean).length}>
           <FilterGroup title="Section">
