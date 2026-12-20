@@ -47,7 +47,7 @@ const POLICIES: Record<string, { title: string; body: string[] }> = {
     title: "Privacy (POPIA)",
     body: [
       "We collect your name, email, phone number and delivery address to process orders and auction wins, and nothing more than we need.",
-      `We share delivery details only with our courier, and payments go through ${BUSINESS.paymentGateway}, which handles your card and bank details. We never see or store your full card number, and we never sell your data.`,
+      `We share delivery details only with our courier, and payments go through ${BUSINESS.paymentGateway}, which handles your card details. We never see or store your full card number, and we never sell your data.`,
       "We keep order records for 5 years, as tax law requires, and delete other personal information when it's no longer needed.",
       `You can ask to see, correct or delete your information, or object to how we use it, by emailing ${BUSINESS.email}. Our Information Officer is ${BUSINESS.informationOfficer}. You may also complain to the Information Regulator (inforegulator.org.za).`,
     ],

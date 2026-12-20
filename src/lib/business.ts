@@ -14,7 +14,7 @@ export const BUSINESS = {
   address: ["7 Mt Oklahoma Street", "Midlands Estate", "Midstream", "Gauteng", "1692"],
   returnDays: 7,
   /** Payment gateway named in the footer and policies. */
-  paymentGateway: "PayFast",
+  paymentGateway: "Yoco",
 } as const;
 
 export const ADDRESS_ONE_LINE = BUSINESS.address.join(", ");
