@@ -8,7 +8,7 @@ import { getPaymentProvider, PaymentsNotConfiguredError } from "@/lib/payments";
 import { shippingCentsFor } from "@/lib/pricing";
 import { getStore } from "@/lib/store";
 import { StoreError, type ShippingAddress } from "@/lib/types";
-import { addressSchema, cartLinesSchema, checkoutSchema, contactSchema, firstIssue } from "@/lib/validation";
+import { cartLinesSchema, pickupSchema, checkoutSchema, contactSchema, firstIssue } from "@/lib/validation";
 
 /**
  * Shipping is not charged at checkout. Every order ships with The Courier Guy, and the courier
@@ -63,7 +63,7 @@ export async function quoteCart(raw: unknown): Promise<{ ok: true; quote: Quote 
   };
 }
 
-const SHIP_ONLY = "All orders ship with The Courier Guy. Please enter a delivery address.";
+const SHIP_ONLY = "Choose a Pudo locker or PostNet branch for delivery.";
 
 export type PlaceOrderResult = { ok: true; redirectUrl: string } | { ok: false; error: string };
 
@@ -112,7 +112,7 @@ export async function saveOrderShipping(orderId: string, _prev: unknown, form: F
   if (!contact.success) return { error: firstIssue(contact.error) };
   let address: ShippingAddress | null = null;
   if (method === "courier") {
-    const a = addressSchema.safeParse(Object.fromEntries(["line1", "line2", "suburb", "city", "province", "postalCode"].map((k) => [k, form.get(k) ?? ""])));
+    const a = pickupSchema.safeParse(Object.fromEntries(["service", "line1", "city", "province"].map((k) => [k, form.get(k) ?? ""])));
     if (!a.success) return { error: firstIssue(a.error) };
     address = a.data;
   }

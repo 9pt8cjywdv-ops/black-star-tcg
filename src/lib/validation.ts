@@ -26,6 +26,18 @@ export const addressSchema = z.object({
   postalCode: z.string().trim().regex(/^\d{4}$/, "Postal code must be 4 digits"),
 });
 
+export const DELIVERY_SERVICES = { pudo: "Pudo locker", postnet: "PostNet" } as const;
+export type DeliveryService = keyof typeof DELIVERY_SERVICES;
+
+/** Delivery to a Pudo locker or PostNet branch. Stored in the order's shipping address. */
+export const pickupSchema = z.object({
+  service: z.enum(["pudo", "postnet"], { message: "Choose Pudo locker or PostNet" }),
+  line1: z.string().trim().min(3, "Enter your preferred Pudo locker or PostNet branch").max(120),
+  city: z.string().trim().min(2, "Enter your city or town").max(80),
+  province: z.enum(PROVINCES, { message: "Choose a province" }),
+  postalCode: z.string().trim().max(4).optional().default(""),
+});
+
 export const contactSchema = z.object({
   email: z.email("Enter a valid email").max(200),
   customerName: z.string().trim().min(2, "Enter your name").max(120),
@@ -36,7 +48,7 @@ export const contactSchema = z.object({
 });
 
 export const deliverySchema = z.discriminatedUnion("shippingMethod", [
-  z.object({ shippingMethod: z.literal("courier"), shippingAddress: addressSchema }),
+  z.object({ shippingMethod: z.literal("courier"), shippingAddress: pickupSchema }),
   z.object({ shippingMethod: z.literal("collection"), shippingAddress: addressSchema.nullable().optional() }),
 ]);
 

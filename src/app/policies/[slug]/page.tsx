@@ -10,8 +10,8 @@ const POLICIES: Record<string, { title: string; body: string[] }> = {
   shipping: {
     title: "Shipping",
     body: [
-      "All orders ship door-to-door with The Courier Guy, tracked, anywhere in South Africa. Orders are dispatched within 2 working days of payment, and you'll get the tracking number by email.",
-      "Shipping isn't charged at checkout. After you order, we email you The Courier Guy's cost for your address, and your order ships once that's paid.",
+      "Orders ship tracked to a Pudo locker or PostNet branch of your choice, anywhere in South Africa. Orders are dispatched within 2 working days of payment, and you'll get the tracking number by email.",
+      "Shipping isn't charged at checkout. After you order, we email you the shipping cost for the locker or branch you chose, and your order ships once that's paid.",
       "Singles ship sleeved and top-loaded, sealed product ships boxed, and graded slabs ship insured.",
       "Pre-orders ship when stock reaches us (see the pre-order policy).",
     ],
@@ -57,7 +57,7 @@ const POLICIES: Record<string, { title: string; body: string[] }> = {
     body: [
       `${BUSINESS.tradingName} is operated by ${BUSINESS.legalName} (registration number ${BUSINESS.registrationNumber}), a private company registered in South Africa. Director: ${BUSINESS.director}.`,
       `Physical address, including for service of legal documents: ${ADDRESS_ONE_LINE}. Email: ${BUSINESS.email}. Phone: ${BUSINESS.phone}. Website: blackstartcg.co.za / black-star-tcg.vercel.app.`,
-      "Prices are in Rand. Shipping with The Courier Guy is quoted and invoiced separately after you order. An order is confirmed once payment is received.",
+      "Prices are in Rand. Shipping to a Pudo locker or PostNet branch is quoted and invoiced separately after you order. An order is confirmed once payment is received.",
       `Payments are processed securely by ${BUSINESS.paymentGateway}. If a product sells out between checkout and payment, we'll refund that item in full.`,
       "Returns, refunds and cancellations follow our returns policy. Nothing in these terms limits your rights under the Consumer Protection Act or the ECT Act.",
       `Complaints: email ${BUSINESS.email} and we'll reply within 2 working days. If we can't resolve it, you can contact the Consumer Goods and Services Ombud (cgso.org.za).`,

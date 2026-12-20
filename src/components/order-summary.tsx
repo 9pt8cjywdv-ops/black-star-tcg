@@ -32,7 +32,7 @@ export function OrderSummary({ order }: { order: Order }) {
         <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{formatZar(order.subtotalCents)}</dd></div>
         <div className="flex justify-between">
           <dt className="text-muted">Shipping</dt>
-          <dd className="text-right">{order.shippingCents > 0 ? formatZar(order.shippingCents) : "The Courier Guy, invoiced separately"}</dd>
+          <dd className="text-right">{order.shippingCents > 0 ? formatZar(order.shippingCents) : "Invoiced separately"}</dd>
         </div>
         <div className="flex justify-between text-xl font-bold"><dt>Total</dt><dd className="text-gold">{formatZar(order.totalCents)}</dd></div>
       </dl>

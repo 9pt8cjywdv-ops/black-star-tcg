@@ -44,8 +44,9 @@ export function CartView() {
       <section className="flex min-w-0 flex-[999_1_560px] flex-col gap-4" aria-label="Items">
         {quote && (
           <div className="rounded-xl border border-cyan-deep bg-[#11111a] px-4 py-3.5 text-[15px]">
-            Orders ship with <span className="font-semibold text-gold">The Courier Guy</span>. We&apos;ll email you the
-            courier cost for your address after you order.
+            Orders ship to a <span className="font-semibold text-gold">Pudo locker</span> or{" "}
+            <span className="font-semibold text-gold">PostNet</span> branch. We&apos;ll email you the shipping cost after you
+            order.
           </div>
         )}
         {items.map((item) => {

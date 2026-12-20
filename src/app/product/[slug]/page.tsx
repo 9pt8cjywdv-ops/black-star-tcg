@@ -83,7 +83,7 @@ async function ProductDetail({ params }: { params: Params }) {
           />
           <dl className="border-t border-line text-[15px]">
             {[
-              ["Shipping", "The Courier Guy · quoted after you order · 24–48h dispatch"],
+              ["Shipping", "Pudo locker or PostNet · quoted after you order · 24–48h dispatch"],
               ["Set", product.setName ?? "—"],
               ["Type", PRODUCT_TYPES[product.type]],
               ...(product.isPreorder && product.releaseDate ? [["Release date", product.releaseDate]] : []),

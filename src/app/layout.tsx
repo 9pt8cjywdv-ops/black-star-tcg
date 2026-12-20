@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const freeShipping = "Shipped with The Courier Guy anywhere in South Africa · Dispatched in 24–48 hours";
+  const freeShipping = "Pudo locker or PostNet delivery anywhere in South Africa · Dispatched in 24–48 hours";
   return (
     <html lang="en-ZA">
       <body className="relative isolate min-h-screen">

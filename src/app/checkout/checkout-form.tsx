@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { AddressFields } from "@/components/address-fields";
+import { PickupFields } from "@/components/pickup-fields";
 import { useCart } from "@/components/cart/cart-context";
 import { formatZar } from "@/lib/money";
 import { placeOrder, quoteCart, type Quote } from "./actions";
@@ -48,7 +48,7 @@ export function CheckoutForm() {
         shippingMethod: method,
         shippingAddress:
           method === "courier"
-            ? { line1: get("line1"), line2: get("line2"), suburb: get("suburb"), city: get("city"), province: get("province"), postalCode: get("postalCode") }
+            ? { service: get("service"), line1: get("line1"), city: get("city"), province: get("province") }
             : null,
         items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
       });
@@ -85,12 +85,11 @@ export function CheckoutForm() {
         <fieldset className="card flex flex-col gap-4 p-6">
           <legend className="sr-only">Delivery</legend>
           <h2 className="font-display text-xl font-bold">Delivery</h2>
-          <p className="rounded-xl border border-line px-4 py-3 text-sm text-soft">
-            <span className="font-semibold text-text">Door-to-door with The Courier Guy.</span> Tracked delivery anywhere in
-            South Africa. Shipping isn&apos;t charged now: we&apos;ll email you the courier cost for your address after you
-            order.
+          <p className="text-sm text-soft">
+            Tracked delivery to a Pudo locker or PostNet branch anywhere in South Africa. Shipping isn&apos;t charged now:
+            we&apos;ll email you the shipping cost after you order.
           </p>
-          <AddressFields />
+          <PickupFields />
         </fieldset>
       </div>
 

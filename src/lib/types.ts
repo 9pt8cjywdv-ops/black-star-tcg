@@ -10,6 +10,8 @@ export type ShippingAddress = {
   city: string;
   province: string;
   postalCode: string;
+  /** Pudo locker or PostNet branch delivery; line1 then holds the locker or branch. */
+  service?: "pudo" | "postnet";
 };
 
 export type OrderItem = {

@@ -64,7 +64,7 @@ async function OrderList({ searchParams }: { searchParams: Search }) {
                       {o.shippingMethod === "collection"
                         ? "Collection point"
                         : o.shippingAddress
-                          ? [o.shippingAddress.line1, o.shippingAddress.line2, o.shippingAddress.suburb, o.shippingAddress.city, o.shippingAddress.province, o.shippingAddress.postalCode].filter(Boolean).join(", ")
+                          ? [o.shippingAddress.service === "pudo" ? "Pudo locker:" : o.shippingAddress.service === "postnet" ? "PostNet:" : null, o.shippingAddress.line1, o.shippingAddress.line2, o.shippingAddress.suburb, o.shippingAddress.city, o.shippingAddress.province, o.shippingAddress.postalCode].filter(Boolean).join(", ")
                           : "No delivery details yet"}
                     </div>
                     {o.paymentReference && <div>Payment: {o.paymentProvider} {o.paymentReference}</div>}

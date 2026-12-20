@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { AddressFields } from "@/components/address-fields";
+import { PickupFields } from "@/components/pickup-fields";
 import { saveOrderShipping } from "../../actions";
 
 export function ShippingForm({ orderId, defaultName }: { orderId: string; defaultName: string }) {
@@ -20,9 +20,9 @@ export function ShippingForm({ orderId, defaultName }: { orderId: string; defaul
       </div>
       <input type="hidden" name="shippingMethod" value="courier" />
       <p className="text-sm text-soft">
-        Ships door-to-door with The Courier Guy. We&apos;ll email you the courier cost for your address separately.
+        Ships to a Pudo locker or PostNet branch. We&apos;ll email you the shipping cost separately.
       </p>
-      <AddressFields />
+      <PickupFields />
       {state?.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}
       <button type="submit" disabled={pending} className="btn-gold h-12">
         {pending ? "Saving…" : "Continue to payment"}
