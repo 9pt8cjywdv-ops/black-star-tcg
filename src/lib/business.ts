@@ -38,7 +38,7 @@ export const CHARITY = {
     /** CIPC registration number (COR14.3, registered 15 October 2025). */
     npcRegistration: "2025/809300/08",
     taxNumber: "9303808266",
-    signatory: "",
+    signatory: "Matthew Zowie Morgan, Director",
   },
 } as const;
 
