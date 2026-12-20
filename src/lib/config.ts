@@ -36,7 +36,7 @@ export const config = {
   /** true → sandbox.payfast.co.za (test payments, no real money). */
   payfastSandbox: process.env.PAYFAST_SANDBOX === "true",
   /** Yoco secret key (sk_test_… or sk_live_…). Server only. */
-  yocoSecretKey: process.env.YOCO_SECRET_KEY ?? "",
+  yocoSecretKey: (process.env.YOCO_SECRET_KEY ?? "").trim(),
   /** Optional: Yoco webhook secret. Usually saved by the admin "Connect Yoco webhook" button instead. */
   yocoWebhookSecret: process.env.YOCO_WEBHOOK_SECRET ?? "",
   allowMockPayments:
