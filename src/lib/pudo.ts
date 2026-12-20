@@ -112,12 +112,6 @@ export async function searchLockers(q: { text?: string; lat?: number; lng?: numb
   }
 }
 
-/** Confirms a locker code exists (searching by its code). */
-export async function findLocker(code: string): Promise<Locker | null> {
-  const found = await searchLockers({ text: code }, 20);
-  return found.find((l) => l.code === code) ?? null;
-}
-
 type RateRow = { rate?: number | string; service_level?: { code?: string; name?: string } };
 
 /**

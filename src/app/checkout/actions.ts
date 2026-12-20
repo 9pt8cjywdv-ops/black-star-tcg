@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { getPaymentProvider, PaymentsNotConfiguredError } from "@/lib/payments";
-import { findLocker, lockerRate, lockersOnline, searchLockers } from "@/lib/pudo";
+import { lockerRate, lockersOnline, searchLockers } from "@/lib/pudo";
 import { packParcels, postnetCents, PUDO_BOXES, PUDO_FALLBACK_CENTS, roundUpRand, type ShipItem } from "@/lib/shipping";
 import { getStore } from "@/lib/store";
 import { StoreError, type ShippingAddress } from "@/lib/types";
@@ -31,8 +31,7 @@ async function priceShipping(items: ShipItem[], to: Pickup): Promise<ShippingQuo
   }
   const online = await lockersOnline();
   if (online) {
-    if (!to.terminalId) return { error: "Choose your Pudo locker from the list" };
-    if (!(await findLocker(to.terminalId))) return { error: "That Pudo locker wasn't found. Please choose it again." };
+    if (!/^[A-Za-z0-9-]{2,20}$/.test(to.terminalId)) return { error: "Choose your Pudo locker from the list" };
   }
   const parcels = packParcels(items);
   const quoted =
