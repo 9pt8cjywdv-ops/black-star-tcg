@@ -5,7 +5,16 @@ import { useState, useTransition } from "react";
 import { ripPackAction, type RipResult } from "../actions";
 
 /** Shakes the pack, tears it open, then flips the card over. */
-export function RipPack({ openingId, tierName }: { openingId: string; tierName: string }) {
+export function RipPack({
+  openingId,
+  tierName,
+  demo,
+}: {
+  openingId: string;
+  tierName: string;
+  /** Preview only: reveal this card without opening a real pack. */
+  demo?: { name: string; image: string | null; value: string };
+}) {
   const router = useRouter();
   const [stage, setStage] = useState<"idle" | "ripping" | "shown">("idle");
   const [result, setResult] = useState<RipResult | null>(null);
@@ -14,7 +23,14 @@ export function RipPack({ openingId, tierName }: { openingId: string; tierName: 
   function rip() {
     setStage("ripping");
     start(async () => {
-      const [r] = await Promise.all([ripPackAction(openingId), new Promise((ok) => setTimeout(ok, 1600))]);
+      const action: Promise<RipResult> = demo
+        ? Promise.resolve({
+            ok: true,
+            value: demo.value,
+            card: { cardName: demo.name, cardImage: demo.image } as Extract<RipResult, { ok: true }>["card"],
+          })
+        : ripPackAction(openingId);
+      const [r] = await Promise.all([action, new Promise((ok) => setTimeout(ok, 1600))]);
       setResult(r);
       setStage("shown");
     });
@@ -33,7 +49,11 @@ export function RipPack({ openingId, tierName }: { openingId: string; tierName: 
         </div>
         <p className="font-display text-xl font-bold">{result.card.cardName}</p>
         <p className="text-gold">Worth {result.value}</p>
-        <button type="button" className="btn-ghost" onClick={() => router.refresh()}>Done</button>
+        {demo ? (
+          <button type="button" className="btn-ghost" onClick={() => { setStage("idle"); setResult(null); }}>Rip another</button>
+        ) : (
+          <button type="button" className="btn-ghost" onClick={() => router.refresh()}>Done</button>
+        )}
       </div>
     );
   }
