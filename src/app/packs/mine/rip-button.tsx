@@ -123,7 +123,7 @@ export function RipPack({
   }
 
   return (
-    <div className="isolate flex flex-col items-center gap-4" style={{ ["--glow" as string]: tier.color }}>
+    <div className="isolate flex max-w-full flex-col items-center gap-4 overflow-x-clip px-6" style={{ ["--glow" as string]: tier.color }}>
       <div className="relative mt-24 flex h-[22rem] w-60 items-end justify-center">
         {/* Screen flash for the big ones */}
         {stage === "shown" && tier.key === "legendary" && <div aria-hidden className="bst-flash pointer-events-none fixed inset-0 z-40 bg-white" />}
