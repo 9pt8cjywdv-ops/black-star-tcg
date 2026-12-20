@@ -28,17 +28,26 @@ function NavList({ isActive }: { isActive: (i: number) => boolean }) {
   return (
     <nav
       aria-label="Main"
-      className="grid grid-cols-[repeat(4,auto)] justify-between gap-x-2 text-[13px] font-medium whitespace-nowrap min-[400px]:text-[14px] sm:flex sm:flex-wrap sm:justify-start sm:gap-x-5 sm:text-[15px]"
+      className="grid grid-cols-4 gap-2 text-[12.5px] font-semibold min-[400px]:text-[13.5px] sm:flex sm:flex-wrap sm:gap-x-5 sm:gap-y-1 sm:text-[15px] sm:font-medium"
     >
       {LINKS.map((l, i) => {
         const active = isActive(i);
         const color = l.cyan ? "text-cyan" : active ? "text-gold" : "text-soft";
+        // Phones: equal boxed buttons in two rows of four. Wider screens: a plain underlined row.
+        const phone = active
+          ? l.cyan
+            ? "border-cyan bg-cyan/10"
+            : "border-gold bg-gold/10"
+          : l.cyan
+            ? "border-cyan-deep bg-panel/80"
+            : "border-line bg-panel/80";
+        const wide = active ? (l.cyan ? "sm:border-cyan" : "sm:border-gold") : "sm:border-transparent";
         return (
           <Link
             key={l.href}
             href={l.href}
             aria-current={active ? "page" : undefined}
-            className={`border-b-2 py-1.5 hover:text-gold ${color} ${active ? (l.cyan ? "border-cyan" : "border-gold") : "border-transparent"}`}
+            className={`flex min-h-11 items-center justify-center rounded-lg border px-1 text-center leading-tight hover:text-gold sm:min-h-0 sm:rounded-none sm:border-0 sm:border-b-2 sm:bg-transparent sm:px-0 sm:py-1.5 sm:whitespace-nowrap ${color} ${phone} ${wide}`}
           >
             {l.label}
           </Link>
