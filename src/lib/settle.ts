@@ -1,6 +1,5 @@
 import "server-only";
 import { lotPhase } from "./auction-rules";
-import { config } from "./config";
 import { getStore } from "./store";
 
 /** Closes every lot whose time is up: creates winners' orders. Safe to run repeatedly. */
@@ -11,10 +10,8 @@ export async function settleEndedLots(): Promise<{ settled: number[]; failed: nu
   const failed: number[] = [];
   for (const lot of lots.filter((l) => l.status === "published" && lotPhase(l) === "ended")) {
     try {
-      await store.settleLot(lot.id, {
-        freeShippingThresholdCents: config.freeShippingThresholdCents,
-        flatShippingCents: config.flatShippingCents,
-      });
+      // Shipping is priced when the winner chooses where it goes (saveOrderShipping).
+      await store.settleLot(lot.id, { freeShippingThresholdCents: 0, flatShippingCents: 0 });
       settled.push(lot.lotNumber);
     } catch (e) {
       console.error(`Settling lot ${lot.lotNumber} failed`, e);

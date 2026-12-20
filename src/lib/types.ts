@@ -12,6 +12,10 @@ export type ShippingAddress = {
   postalCode: string;
   /** Pudo locker or PostNet branch delivery; line1 then holds the locker or branch. */
   service?: "pudo" | "postnet";
+  /** Pudo locker code the customer picked. */
+  terminalId?: string;
+  /** How the order was packed for shipping, e.g. "1 × Pudo M box, 2.1 kg". */
+  parcels?: string;
 };
 
 export type OrderItem = {

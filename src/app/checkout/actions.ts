@@ -5,20 +5,79 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { getPaymentProvider, PaymentsNotConfiguredError } from "@/lib/payments";
-import { shippingCentsFor } from "@/lib/pricing";
+import { findLocker, getLockers, lockerRates, searchLockers } from "@/lib/pudo";
+import { packParcels, postnetCents, PUDO_BOXES, PUDO_FALLBACK_CENTS, roundUpRand, type ShipItem } from "@/lib/shipping";
 import { getStore } from "@/lib/store";
 import { StoreError, type ShippingAddress } from "@/lib/types";
-import { cartLinesSchema, pickupSchema, checkoutSchema, contactSchema, firstIssue } from "@/lib/validation";
+import { cartLinesSchema, pickupSchema, checkoutSchema, contactSchema, firstIssue, shippingTargetSchema } from "@/lib/validation";
+import { z } from "zod";
 
 /**
- * Shipping is not charged at checkout. Every order ships with The Courier Guy, and the courier
- * cost is quoted and invoiced to the customer after the order is placed. A zero flat fee with a
- * zero threshold makes every order's shipping 0 here and in the database functions.
+ * Shipping is worked out per order (what was ordered, where it goes, from Midstream) and charged
+ * at checkout. The database functions charge `flatShippingCents` whenever the subtotal is below
+ * the threshold, so an unreachable threshold makes them charge exactly the computed amount.
  */
-const rules = () => ({
-  freeShippingThresholdCents: 0,
-  flatShippingCents: 0,
-});
+const NO_FREE_SHIPPING = 2_147_483_647;
+const charge = (cents: number) => ({ freeShippingThresholdCents: NO_FREE_SHIPPING, flatShippingCents: cents });
+
+type Pickup = z.infer<typeof pickupSchema>;
+export type ShippingQuote = { cents: number; parcels: string; detail: string; live: boolean };
+
+/** Prices delivery of these items to a Pudo locker or PostNet branch. */
+async function priceShipping(items: ShipItem[], to: Pickup): Promise<ShippingQuote | { error: string }> {
+  if (to.service === "postnet") {
+    const cents = postnetCents(items);
+    return { cents, parcels: "PostNet2PostNet", detail: "PostNet2PostNet, same price countrywide", live: true };
+  }
+  const lockersOnline = (await getLockers()).length > 0;
+  if (lockersOnline) {
+    if (!to.terminalId) return { error: "Choose your Pudo locker from the list" };
+    if (!(await findLocker(to.terminalId))) return { error: "That Pudo locker wasn't found. Please choose it again." };
+  }
+  const parcels = packParcels(items);
+  const { cents: rates, live } = to.terminalId ? await lockerRates(to.terminalId) : { cents: null, live: false };
+  const table = rates ?? PUDO_FALLBACK_CENTS;
+  const cents = roundUpRand(parcels.reduce((s, p) => s + table[p.size], 0));
+  const counts = new Map<string, number>();
+  for (const p of parcels) counts.set(p.size, (counts.get(p.size) ?? 0) + 1);
+  const kg = Math.round(parcels.reduce((s, p) => s + p.kg, 0) * 10) / 10;
+  const boxes = [...counts].map(([size, n]) => `${n} × Pudo ${size} box`).join(" + ");
+  const dims = parcels.length === 1 ? ` (${PUDO_BOXES[parcels[0].size].dims})` : "";
+  return { cents, parcels: `${boxes}, ${kg} kg`, detail: `${boxes}${dims}`, live };
+}
+
+async function shipItemsForCart(lines: { productId: string; quantity: number }[]): Promise<ShipItem[]> {
+  const products = await getStore().getProductsByIds(lines.map((l) => l.productId));
+  const byId = new Map(products.map((p) => [p.id, p]));
+  return lines.map((l) => ({ type: byId.get(l.productId)?.type ?? "single", quantity: l.quantity }));
+}
+
+/** Locker search for the checkout: by text, or nearest to the shopper's location. */
+export async function findPudoLockers(raw: unknown) {
+  const q = z
+    .object({ text: z.string().trim().max(80).optional(), lat: z.number().min(-90).max(90).optional(), lng: z.number().min(-180).max(180).optional() })
+    .safeParse(raw);
+  if (!q.success) return { ok: true as const, online: true, lockers: [] };
+  const online = (await getLockers()).length > 0;
+  const found = await searchLockers(q.data);
+  return {
+    ok: true as const,
+    online,
+    lockers: found.map((l) => ({ code: l.code, name: l.name, address: l.address })),
+  };
+}
+
+/** Live shipping price for the checkout summary. */
+export async function quoteShipping(rawItems: unknown, rawTo: unknown): Promise<{ ok: true; quote: ShippingQuote } | { ok: false; error: string }> {
+  const items = cartLinesSchema.safeParse(rawItems);
+  if (!items.success) return { ok: false, error: firstIssue(items.error) };
+  const to = shippingTargetSchema.safeParse(rawTo);
+  if (!to.success) return { ok: false, error: "Choose Pudo locker or PostNet" };
+  const result = await priceShipping(await shipItemsForCart(items.data), {
+    line1: "", city: "", province: "", postalCode: "", ...to.data,
+  });
+  return "error" in result ? { ok: false, error: result.error } : { ok: true, quote: result };
+}
 
 export type QuoteLine = {
   productId: string;
@@ -55,11 +114,9 @@ export async function quoteCart(raw: unknown): Promise<{ ok: true; quote: Quote 
     if (!problem) subtotal += p.priceCents * l.quantity;
     return { productId: p.id, name: p.name, slug: p.slug, imageUrl: p.imageUrl, unitPriceCents: p.priceCents, quantity: l.quantity, available: p.stock, problem };
   });
-  const r = rules();
-  const shipping = subtotal === 0 ? 0 : shippingCentsFor(subtotal, r);
   return {
     ok: true,
-    quote: { lines, subtotalCents: subtotal, shippingCents: shipping, totalCents: subtotal + shipping, ...r },
+    quote: { lines, subtotalCents: subtotal, shippingCents: 0, totalCents: subtotal, freeShippingThresholdCents: 0, flatShippingCents: 0 },
   };
 }
 
@@ -72,6 +129,9 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
   const input = parsed.data;
   if (input.shippingMethod !== "courier") return { ok: false, error: SHIP_ONLY };
+  const to = input.shippingAddress as Pickup;
+  const shipping = await priceShipping(await shipItemsForCart(input.items), to);
+  if ("error" in shipping) return { ok: false, error: shipping.error };
   try {
     const provider = getPaymentProvider();
     const user = await getCurrentUser();
@@ -82,10 +142,10 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
         customerName: input.customerName,
         phone: input.phone,
         shippingMethod: input.shippingMethod,
-        shippingAddress: input.shippingMethod === "courier" ? (input.shippingAddress as ShippingAddress) : null,
+        shippingAddress: { ...to, parcels: shipping.parcels } as ShippingAddress,
         items: input.items,
       },
-      rules(),
+      charge(shipping.cents),
     );
     const { redirectUrl } = await provider.startPayment(order);
     return { ok: true, redirectUrl };
@@ -110,14 +170,21 @@ export async function saveOrderShipping(orderId: string, _prev: unknown, form: F
     phone: form.get("phone"),
   });
   if (!contact.success) return { error: firstIssue(contact.error) };
-  let address: ShippingAddress | null = null;
-  if (method === "courier") {
-    const a = pickupSchema.safeParse(Object.fromEntries(["service", "line1", "city", "province"].map((k) => [k, form.get(k) ?? ""])));
-    if (!a.success) return { error: firstIssue(a.error) };
-    address = a.data;
-  }
+  const a = pickupSchema.safeParse(
+    Object.fromEntries(["service", "line1", "city", "province", "terminalId"].map((k) => [k, form.get(k) ?? ""])),
+  );
+  if (!a.success) return { error: firstIssue(a.error) };
+  // Auction lots are cards and slabs: they ship like graded cards.
+  const items: ShipItem[] = order.items.map((i) => ({ type: "graded", quantity: i.quantity }));
+  const shipping = await priceShipping(items, a.data);
+  if ("error" in shipping) return { error: shipping.error };
+  const address: ShippingAddress = { ...a.data, parcels: shipping.parcels };
   try {
-    await store.setOrderShipping(orderId, { method, address, phone: contact.data.phone, customerName: contact.data.customerName }, rules());
+    await store.setOrderShipping(
+      orderId,
+      { method, address, phone: contact.data.phone, customerName: contact.data.customerName },
+      charge(shipping.cents),
+    );
   } catch (e) {
     if (e instanceof StoreError) return { error: e.message };
     throw e;

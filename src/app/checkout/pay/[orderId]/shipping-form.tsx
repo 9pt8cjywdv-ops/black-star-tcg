@@ -20,7 +20,7 @@ export function ShippingForm({ orderId, defaultName }: { orderId: string; defaul
       </div>
       <input type="hidden" name="shippingMethod" value="courier" />
       <p className="text-sm text-soft">
-        Ships to a Pudo locker or PostNet branch. We&apos;ll email you the shipping cost separately.
+        Ships from Midstream, Centurion to a Pudo locker or PostNet branch. Shipping is added on the next step.
       </p>
       <PickupFields />
       {state?.error && <p role="alert" className="text-sm text-danger">{state.error}</p>}

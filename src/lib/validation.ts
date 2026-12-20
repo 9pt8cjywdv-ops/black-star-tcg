@@ -29,13 +29,33 @@ export const addressSchema = z.object({
 export const DELIVERY_SERVICES = { pudo: "Pudo locker", postnet: "PostNet" } as const;
 export type DeliveryService = keyof typeof DELIVERY_SERVICES;
 
-/** Delivery to a Pudo locker or PostNet branch. Stored in the order's shipping address. */
-export const pickupSchema = z.object({
-  service: z.enum(["pudo", "postnet"], { message: "Choose Pudo locker or PostNet" }),
-  line1: z.string().trim().min(3, "Enter your preferred Pudo locker or PostNet branch").max(120),
-  city: z.string().trim().min(2, "Enter your city or town").max(80),
-  province: z.enum(PROVINCES, { message: "Choose a province" }),
-  postalCode: z.string().trim().max(4).optional().default(""),
+/**
+ * Delivery to a Pudo locker or PostNet branch. Stored in the order's shipping address.
+ * A Pudo locker picked from the list (terminalId) needs nothing else; otherwise the branch or
+ * locker name, city and province are required.
+ */
+export const pickupSchema = z
+  .object({
+    service: z.enum(["pudo", "postnet"], { message: "Choose Pudo locker or PostNet" }),
+    line1: z.string().trim().max(160).optional().default(""),
+    city: z.string().trim().max(80).optional().default(""),
+    province: z.union([z.enum(PROVINCES), z.literal("")]).optional().default(""),
+    postalCode: z.string().trim().max(4).optional().default(""),
+    /** Pudo locker code (terminal id) picked from the locker list. */
+    terminalId: z.string().trim().max(20).optional().default(""),
+  })
+  .superRefine((v, ctx) => {
+    if (v.service === "pudo" && v.terminalId) return;
+    if (v.line1.length < 3)
+      ctx.addIssue({ code: "custom", path: ["line1"], message: "Enter your preferred Pudo locker or PostNet branch" });
+    else if (v.city.length < 2) ctx.addIssue({ code: "custom", path: ["city"], message: "Enter your city or town" });
+    else if (!v.province) ctx.addIssue({ code: "custom", path: ["province"], message: "Choose a province" });
+  });
+
+/** Just enough to price delivery before the form is complete. */
+export const shippingTargetSchema = z.object({
+  service: z.enum(["pudo", "postnet"]),
+  terminalId: z.string().trim().max(20).optional().default(""),
 });
 
 export const contactSchema = z.object({

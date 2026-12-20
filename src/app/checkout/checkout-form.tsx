@@ -6,7 +6,7 @@ import { useEffect, useState, useTransition } from "react";
 import { PickupFields } from "@/components/pickup-fields";
 import { useCart } from "@/components/cart/cart-context";
 import { formatZar } from "@/lib/money";
-import { placeOrder, quoteCart, type Quote } from "./actions";
+import { placeOrder, quoteCart, quoteShipping, type Quote, type ShippingQuote } from "./actions";
 
 export function CheckoutForm() {
   const { items, ready } = useCart();
@@ -15,6 +15,20 @@ export function CheckoutForm() {
   const method = "courier" as const;
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [target, setTarget] = useState<{ service: "pudo" | "postnet"; terminalId: string } | null>(null);
+  const [shipResult, setShipResult] = useState<{ key: string; quote: ShippingQuote | null; note: string | null } | null>(null);
+  const shipKey = target ? JSON.stringify([target, items.map((i) => [i.productId, i.quantity])]) : "";
+
+  useEffect(() => {
+    if (!ready || items.length === 0 || !target) return;
+    let live = true;
+    quoteShipping(items.map((i) => ({ productId: i.productId, quantity: i.quantity })), target).then((r) => {
+      if (live) setShipResult({ key: shipKey, quote: r.ok ? r.quote : null, note: r.ok ? null : r.error });
+    });
+    return () => {
+      live = false;
+    };
+  }, [items, ready, target, shipKey]);
 
   useEffect(() => {
     if (!ready || items.length === 0) return;
@@ -23,6 +37,12 @@ export function CheckoutForm() {
       else setError(r.error);
     });
   }, [items, ready]);
+
+  const ship = {
+    loading: Boolean(target) && shipResult?.key !== shipKey,
+    quote: shipResult?.key === shipKey ? shipResult.quote : null,
+    note: shipResult?.key === shipKey ? shipResult.note : null,
+  };
 
   if (!ready) return <p className="text-muted">Loading…</p>;
   if (items.length === 0) {
@@ -33,7 +53,7 @@ export function CheckoutForm() {
     );
   }
 
-  const blocked = !quote || quote.lines.some((l) => l.problem);
+  const blocked = !quote || quote.lines.some((l) => l.problem) || !ship.quote || ship.loading;
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -48,7 +68,13 @@ export function CheckoutForm() {
         shippingMethod: method,
         shippingAddress:
           method === "courier"
-            ? { service: get("service"), line1: get("line1"), city: get("city"), province: get("province") }
+            ? {
+                service: get("service"),
+                terminalId: get("terminalId"),
+                line1: get("line1"),
+                city: get("city"),
+                province: get("province"),
+              }
             : null,
         items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
       });
@@ -86,10 +112,10 @@ export function CheckoutForm() {
           <legend className="sr-only">Delivery</legend>
           <h2 className="font-display text-xl font-bold">Delivery</h2>
           <p className="text-sm text-soft">
-            Tracked delivery to a Pudo locker or PostNet branch anywhere in South Africa. Shipping isn&apos;t charged now:
-            we&apos;ll email you the shipping cost after you order.
+            Tracked delivery to a Pudo locker or PostNet branch anywhere in South Africa, sent from Midstream, Centurion.
+            Shipping is worked out from what you ordered and where it&apos;s going.
           </p>
-          <PickupFields />
+          <PickupFields onChange={setTarget} />
         </fieldset>
       </div>
 
@@ -110,8 +136,17 @@ export function CheckoutForm() {
             </ul>
             <dl className="flex flex-col gap-2 border-t border-line pt-4 text-[15px]">
               <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd>{formatZar(quote.subtotalCents)}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted">Shipping</dt><dd className="text-right">Quoted after order</dd></div>
-              <div className="mt-1 flex justify-between text-xl font-bold"><dt>Total</dt><dd className="text-gold">{formatZar(quote.totalCents)}</dd></div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted">Shipping</dt>
+                <dd className="text-right">
+                  {ship.loading ? "Working it out…" : ship.quote ? formatZar(ship.quote.cents) : (ship.note ?? "Choose delivery")}
+                  {ship.quote && !ship.loading && <span className="block text-xs text-muted">{ship.quote.detail}</span>}
+                </dd>
+              </div>
+              <div className="mt-1 flex justify-between text-xl font-bold">
+                <dt>Total</dt>
+                <dd className="text-gold">{formatZar(quote.totalCents + (ship.quote && !ship.loading ? ship.quote.cents : 0))}</dd>
+              </div>
             </dl>
           </>
         ) : (

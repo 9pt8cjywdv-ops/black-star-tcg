@@ -45,8 +45,8 @@ export function CartView() {
         {quote && (
           <div className="rounded-xl border border-cyan-deep bg-[#11111a] px-4 py-3.5 text-[15px]">
             Orders ship to a <span className="font-semibold text-gold">Pudo locker</span> or{" "}
-            <span className="font-semibold text-gold">PostNet</span> branch. We&apos;ll email you the shipping cost after you
-            order.
+            <span className="font-semibold text-gold">PostNet</span> branch from Centurion. You&apos;ll see the shipping cost at checkout once you choose
+            where it goes.
           </div>
         )}
         {items.map((item) => {
@@ -99,7 +99,7 @@ export function CartView() {
         {quote ? (
           <dl className="flex flex-col gap-2 text-[15px]">
             <Row label="Subtotal" value={formatZar(quote.subtotalCents)} />
-            <Row label="Shipping" value="Quoted after order" />
+            <Row label="Shipping" value="Worked out at checkout" />
             <div className="mt-1 flex justify-between text-xl font-bold">
               <dt>Total</dt>
               <dd className="text-gold">{formatZar(quote.totalCents)}</dd>
