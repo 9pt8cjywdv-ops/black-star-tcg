@@ -41,6 +41,8 @@ export type Order = {
   shippingAddress: ShippingAddress | null;
   subtotalCents: number;
   shippingCents: number;
+  /** Optional donation to Limitless Tomorrow, included in totalCents. */
+  donationCents: number;
   totalCents: number;
   status: OrderStatus;
   fulfilmentNote: string | null;

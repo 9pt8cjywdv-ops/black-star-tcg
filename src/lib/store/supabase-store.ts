@@ -83,6 +83,7 @@ const toOrder = (r: any): Order => ({
   shippingAddress: r.shipping_address,
   subtotalCents: r.subtotal_cents,
   shippingCents: r.shipping_cents,
+  donationCents: r.donation_cents ?? 0,
   totalCents: r.total_cents,
   status: r.status,
   fulfilmentNote: r.fulfilment_note,
@@ -245,8 +246,21 @@ export class SupabaseStore implements DataStore {
         phone: shipping.phone,
         customer_name: shipping.customerName,
         shipping_cents: shippingCents,
-        total_cents: current.subtotalCents + shippingCents,
+        total_cents: current.subtotalCents + shippingCents + current.donationCents,
       })
+      .eq("id", orderId)
+      .eq("status", "pending_payment");
+    if (error) fail(error);
+    return (await this.getOrder(orderId))!;
+  }
+
+  async setOrderDonation(orderId: string, donationCents: number) {
+    const current = await this.getOrder(orderId);
+    if (!current) throw new StoreError("Order not found");
+    if (current.status !== "pending_payment") throw new StoreError("This order has already been paid");
+    const { error } = await this.service
+      .from("orders")
+      .update({ donation_cents: donationCents, total_cents: current.subtotalCents + current.shippingCents + donationCents })
       .eq("id", orderId)
       .eq("status", "pending_payment");
     if (error) fail(error);

@@ -49,6 +49,7 @@ async function OrderList({ searchParams }: { searchParams: Search }) {
                 <span className="text-sm">{o.source === "auction" ? "Auction" : "Shop"}</span>
                 <span className={`text-sm font-semibold ${o.status === "paid" ? "text-cyan" : ""}`}>{STATUS_LABELS[o.status]}</span>
                 {o.fulfilmentNote?.startsWith("STOCK SHORT") && <span className="text-sm font-semibold text-danger">Stock short</span>}
+                {o.donationCents > 0 && <span className="text-sm text-gold">+{formatZar(o.donationCents)} donation</span>}
                 <span className="ml-auto font-display text-lg font-bold">{formatZar(o.totalCents)}</span>
               </summary>
               <div className="mt-4 grid gap-6 border-t border-line pt-4 md:grid-cols-2">

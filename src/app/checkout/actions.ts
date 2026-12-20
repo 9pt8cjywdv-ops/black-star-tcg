@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { CHARITY } from "@/lib/business";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { config } from "@/lib/config";
@@ -132,7 +133,19 @@ const SHIP_ONLY = "Choose a Pudo locker or PostNet branch for delivery.";
 
 export type PlaceOrderResult = { ok: true; redirectUrl: string } | { ok: false; error: string };
 
+/** Optional donation: nothing, or a whole number of rand from R10 to R100,000. */
+function donationFrom(raw: unknown): number | { error: string } {
+  const cents = Number(raw ?? 0);
+  if (!Number.isInteger(cents) || cents < 0) return { error: "Enter the donation as a whole number of rand" };
+  if (cents === 0) return 0;
+  if (cents < CHARITY.minCents) return { error: "Donations start at R10" };
+  if (cents > 10_000_000 || cents % 100 !== 0) return { error: "Enter the donation as a whole number of rand, up to R100,000" };
+  return cents;
+}
+
 export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
+  const donation = donationFrom((raw as { donationCents?: unknown } | null)?.donationCents);
+  if (typeof donation !== "number") return { ok: false, error: donation.error };
   const parsed = checkoutSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
   const input = parsed.data;
@@ -143,7 +156,8 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
   try {
     const provider = getPaymentProvider();
     const user = await getCurrentUser();
-    const order = await getStore().createShopOrder(
+    const store = getStore();
+    let order = await store.createShopOrder(
       {
         userId: user?.id ?? null,
         email: input.email,
@@ -155,6 +169,7 @@ export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
       },
       charge(shipping.cents),
     );
+    if (donation > 0) order = await store.setOrderDonation(order.id, donation);
     const { redirectUrl } = await provider.startPayment(order);
     return { ok: true, redirectUrl };
   } catch (e) {

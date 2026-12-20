@@ -1,5 +1,5 @@
 import "server-only";
-import { BUSINESS } from "./business";
+import { BUSINESS, CHARITY } from "./business";
 import { config, isSupabaseConfigured } from "./config";
 import { formatZar } from "./money";
 import { createServiceClient } from "./supabase/server";
@@ -70,6 +70,7 @@ function orderTable(order: Order) {
     .join("");
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 18px">${rows}
 <tr><td style="padding:8px 0;font-size:14px;color:#6b6b7b">Shipping</td><td align="right" style="padding:8px 0;font-size:14px">${formatZar(order.shippingCents)}</td></tr>
+${order.donationCents > 0 ? `<tr><td style="padding:8px 0;font-size:14px;color:#6b6b7b">Donation to ${CHARITY.name}</td><td align="right" style="padding:8px 0;font-size:14px">${formatZar(order.donationCents)}</td></tr>` : ""}
 <tr><td style="padding:8px 0;font-size:16px;font-weight:bold">Total paid</td><td align="right" style="padding:8px 0;font-size:16px;font-weight:bold">${formatZar(order.totalCents)}</td></tr></table>`;
 }
 
@@ -91,6 +92,7 @@ export async function emailOrderPaid(order: Order) {
     p(`Hi ${firstName(order.customerName)}, we've received your payment. We pack and dispatch within 2 working days and will email your tracking number as soon as it ships.`),
     orderTable(order),
     deliveryLine(order),
+    order.donationCents > 0 ? p(`Thank you for your ${formatZar(order.donationCents)} donation to ${CHARITY.name}.`) : "",
     entries > 0 ? p(`This order earned you <strong>${entries} ${entries === 1 ? "entry" : "entries"}</strong> into the <a href="${site("/raffle")}">monthly raffle</a>.`) : "",
     order.userId ? button(site("/account"), "View your order") : "",
   ].join(""));

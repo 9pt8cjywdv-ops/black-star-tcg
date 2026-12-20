@@ -28,7 +28,7 @@ function NavList({ isActive }: { isActive: (i: number) => boolean }) {
   return (
     <nav
       aria-label="Main"
-      className="-mx-5 flex snap-x scroll-px-5 gap-x-5 overflow-x-auto px-5 md:-mx-8 md:scroll-px-8 md:px-8 text-[15px] font-medium whitespace-nowrap [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:gap-y-1 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+      className="grid grid-cols-[repeat(4,auto)] justify-between gap-x-2 text-[13px] font-medium whitespace-nowrap min-[400px]:text-[14px] sm:flex sm:flex-wrap sm:justify-start sm:gap-x-5 sm:text-[15px]"
     >
       {LINKS.map((l, i) => {
         const active = isActive(i);
@@ -38,7 +38,7 @@ function NavList({ isActive }: { isActive: (i: number) => boolean }) {
             key={l.href}
             href={l.href}
             aria-current={active ? "page" : undefined}
-            className={`shrink-0 snap-start border-b-2 py-1.5 hover:text-gold ${color} ${active ? (l.cyan ? "border-cyan" : "border-gold") : "border-transparent"}`}
+            className={`border-b-2 py-1.5 hover:text-gold ${color} ${active ? (l.cyan ? "border-cyan" : "border-gold") : "border-transparent"}`}
           >
             {l.label}
           </Link>

@@ -1,3 +1,4 @@
+import { CHARITY } from "@/lib/business";
 import { formatZar } from "@/lib/money";
 import type { Order } from "@/lib/types";
 
@@ -34,6 +35,9 @@ export function OrderSummary({ order }: { order: Order }) {
           <dt className="text-muted">Shipping</dt>
           <dd className="text-right">{order.shippingCents > 0 ? formatZar(order.shippingCents) : "—"}</dd>
         </div>
+        {order.donationCents > 0 && (
+          <div className="flex justify-between"><dt className="text-muted">Donation to {CHARITY.name}</dt><dd>{formatZar(order.donationCents)}</dd></div>
+        )}
         <div className="flex justify-between text-xl font-bold"><dt>Total</dt><dd className="text-gold">{formatZar(order.totalCents)}</dd></div>
       </dl>
     </div>

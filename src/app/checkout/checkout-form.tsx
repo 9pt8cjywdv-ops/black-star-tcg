@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { PickupFields } from "@/components/pickup-fields";
 import { useCart } from "@/components/cart/cart-context";
+import { CHARITY } from "@/lib/business";
 import { formatZar } from "@/lib/money";
 import { placeOrder, quoteCart, quoteShipping, type Quote, type ShippingQuote } from "./actions";
 
@@ -15,6 +16,12 @@ export function CheckoutForm() {
   const method = "courier" as const;
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  // Optional donation: none by default. "other" lets them type an amount of R10 or more.
+  const [give, setGive] = useState<number | "other">(0);
+  const [otherRand, setOtherRand] = useState("");
+  const otherCents = Math.round(Number(otherRand) || 0) * 100;
+  const donationCents = give === "other" ? otherCents : give;
+  const donationBad = give === "other" && otherRand !== "" && otherCents < CHARITY.minCents;
   const [target, setTarget] = useState<{ service: "pudo" | "postnet"; terminalId: string } | null>(null);
   const [shipResult, setShipResult] = useState<{ key: string; quote: ShippingQuote | null; note: string | null } | null>(null);
   const shipKey = target ? JSON.stringify([target, items.map((i) => [i.productId, i.quantity])]) : "";
@@ -53,7 +60,7 @@ export function CheckoutForm() {
     );
   }
 
-  const blocked = !quote || quote.lines.some((l) => l.problem) || !ship.quote || ship.loading;
+  const blocked = !quote || quote.lines.some((l) => l.problem) || !ship.quote || ship.loading || donationBad;
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -77,6 +84,7 @@ export function CheckoutForm() {
               }
             : null,
         items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+        donationCents: donationCents >= CHARITY.minCents ? donationCents : 0,
       });
       if (result.ok) {
         // The gateway's payment page is on another site.
@@ -117,6 +125,48 @@ export function CheckoutForm() {
           </p>
           <PickupFields onChange={setTarget} />
         </fieldset>
+
+        <fieldset className="card flex flex-col gap-3 p-6">
+          <legend className="sr-only">Optional donation</legend>
+          <h2 className="font-display text-xl font-bold">Add a donation? <span className="text-base font-normal text-muted">(optional)</span></h2>
+          <p className="text-sm text-soft">
+            Black Star TCG supports <strong className="text-text">{CHARITY.name}</strong>, {CHARITY.blurb}. Add R10 or more to your order if you&apos;d like to help.
+          </p>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Donation amount">
+            {[0, ...CHARITY.presetsCents, "other" as const].map((v) => {
+              const on = give === v;
+              return (
+                <button
+                  key={String(v)}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setGive(v)}
+                  className={`rounded-xl border px-4 py-2 text-sm font-semibold ${on ? "border-gold bg-gold text-ink" : "border-line text-soft hover:border-gold"}`}
+                >
+                  {v === 0 ? "No thanks" : v === "other" ? "Other amount" : formatZar(v)}
+                </button>
+              );
+            })}
+          </div>
+          {give === "other" && (
+            <label className="label max-w-xs">
+              Amount in rand (R10 or more)
+              <input
+                type="number"
+                inputMode="numeric"
+                min={CHARITY.minCents / 100}
+                step={1}
+                value={otherRand}
+                onChange={(e) => setOtherRand(e.target.value)}
+                className="field"
+                placeholder="e.g. 25"
+                autoFocus
+              />
+              {donationBad && <span className="text-sm text-danger">Donations start at R10</span>}
+            </label>
+          )}
+        </fieldset>
       </div>
 
       <aside className="card flex w-full flex-col gap-4 p-7 md:max-w-sm" aria-label="Order summary">
@@ -151,9 +201,17 @@ export function CheckoutForm() {
                   </dd>
                 </div>
               )}
+              {donationCents >= CHARITY.minCents && (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-muted">Donation to {CHARITY.name}</dt>
+                  <dd>{formatZar(donationCents)}</dd>
+                </div>
+              )}
               <div className="mt-1 flex justify-between text-xl font-bold">
                 <dt>Total</dt>
-                <dd className="text-gold">{formatZar(quote.totalCents + (ship.quote && !ship.loading ? ship.quote.cents : 0))}</dd>
+                <dd className="text-gold">
+                  {formatZar(quote.totalCents + (ship.quote && !ship.loading ? ship.quote.cents : 0) + (donationCents >= CHARITY.minCents ? donationCents : 0))}
+                </dd>
               </div>
             </dl>
           </>

@@ -27,13 +27,17 @@ async function Overview() {
   const unpaid = orders.filter((o) => o.status === "pending_payment");
   const stockIssues = orders.filter((o) => o.fulfilmentNote?.startsWith("STOCK SHORT"));
   const lowStock = [...products, ...preorders].filter((p) => p.isActive && p.stock <= 2);
-  const revenue = orders.filter((o) => o.status === "paid" || o.status === "fulfilled").reduce((n, o) => n + o.totalCents, 0);
+  const paidOrders = orders.filter((o) => o.status === "paid" || o.status === "fulfilled");
+  // Donations are collected for Limitless Tomorrow, so they're not shop revenue.
+  const donated = paidOrders.reduce((n, o) => n + o.donationCents, 0);
+  const revenue = paidOrders.reduce((n, o) => n + o.totalCents, 0) - donated;
   const closed = lots.filter((l) => l.status === "published" && lotPhase(l) === "ended");
 
   const tiles: [string, string, string][] = [
     ["To ship", String(toShip.length), "/admin/orders?status=paid"],
     ["Awaiting payment", String(unpaid.length), "/admin/orders?status=pending_payment"],
     ["Paid revenue", formatZar(revenue), "/admin/orders"],
+    ["Donations collected", formatZar(donated), "/admin/orders"],
     ["Live lots", String(lots.filter((l) => lotPhase(l) === "live").length), "/admin/auctions"],
   ];
 

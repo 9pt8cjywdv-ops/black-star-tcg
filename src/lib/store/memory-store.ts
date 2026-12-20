@@ -134,6 +134,7 @@ export class MemoryStore implements DataStore {
       shippingAddress: input.shippingAddress,
       subtotalCents: subtotal,
       shippingCents: shipping,
+      donationCents: 0,
       totalCents: subtotal + shipping,
       status: "pending_payment",
       fulfilmentNote: null,
@@ -178,7 +179,16 @@ export class MemoryStore implements DataStore {
     o.phone = shipping.phone;
     o.customerName = shipping.customerName;
     o.shippingCents = shippingCentsFor(o.subtotalCents, rules);
-    o.totalCents = o.subtotalCents + o.shippingCents;
+    o.totalCents = o.subtotalCents + o.shippingCents + o.donationCents;
+    return structuredClone(o);
+  }
+
+  async setOrderDonation(orderId: string, donationCents: number) {
+    const o = this.orders.get(orderId);
+    if (!o) throw new StoreError("Order not found");
+    if (o.status !== "pending_payment") throw new StoreError("This order has already been paid");
+    o.donationCents = donationCents;
+    o.totalCents = o.subtotalCents + o.shippingCents + donationCents;
     return structuredClone(o);
   }
 
@@ -314,6 +324,7 @@ export class MemoryStore implements DataStore {
         shippingAddress: null,
         subtotalCents: lot.currentBidCents,
         shippingCents: shipping,
+      donationCents: 0,
         totalCents: lot.currentBidCents + shipping,
         status: "pending_payment",
         fulfilmentNote: null,

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BUSINESS } from "@/lib/business";
+import { BUSINESS, CHARITY } from "@/lib/business";
 
 export const metadata: Metadata = {
   title: "About us",
@@ -23,6 +23,10 @@ export default function AboutPage() {
         <p>
           We ship from Centurion to any Pudo locker or PostNet branch in South Africa, and your shipping price is worked out at checkout
           from what you order and where it&apos;s going. Orders are packed and dispatched within 2 working days.
+        </p>
+        <p>
+          We support <strong className="text-text">{CHARITY.name}</strong>, {CHARITY.blurb}. At checkout you can choose to add a donation of
+          R10 or more. It&apos;s entirely optional.
         </p>
       </div>
 

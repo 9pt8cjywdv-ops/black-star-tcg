@@ -17,4 +17,12 @@ export const BUSINESS = {
   paymentGateway: "Yoco",
 } as const;
 
+/** Optional checkout donation. */
+export const CHARITY = {
+  name: "Limitless Tomorrow",
+  blurb: "a registered non-profit company (NPC) that supports homes for disadvantaged children",
+  minCents: 1000,
+  presetsCents: [1000, 5000, 10000],
+} as const;
+
 export const ADDRESS_ONE_LINE = BUSINESS.address.join(", ");

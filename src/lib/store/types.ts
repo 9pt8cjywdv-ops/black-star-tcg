@@ -39,6 +39,8 @@ export interface DataStore {
     shipping: { method: ShippingMethod; address: ShippingAddress | null; phone: string; customerName: string },
     rules: ShippingRules,
   ): Promise<Order>;
+  /** Sets the optional charity donation on an unpaid order and updates its total. */
+  setOrderDonation(orderId: string, donationCents: number): Promise<Order>;
   markOrderPaid(orderId: string, provider: string, reference: string): Promise<Order>;
   /** Records the gateway checkout started for an unpaid order. */
   setPaymentCheckout(orderId: string, provider: string, reference: string): Promise<void>;
