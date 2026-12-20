@@ -50,6 +50,29 @@ try {
     }
   }
 
+  // News posts kept as files in content/news/*.json are added once each, by slug.
+  // A post edited or deleted in admin afterwards is not overwritten or re-added.
+  const newsDir = join(process.cwd(), "content", "news");
+  let newsFiles = [];
+  try {
+    newsFiles = readdirSync(newsDir).filter((f) => f.endsWith(".json")).sort();
+  } catch {
+    newsFiles = [];
+  }
+  for (const file of newsFiles) {
+    const marker = `news:${file}`;
+    if (done.has(marker)) continue;
+    const p = JSON.parse(readFileSync(join(newsDir, file), "utf8"));
+    await client.query(
+      `insert into public.news_posts (slug, title, summary, body, category, cover_image, sources, published_at)
+       values ($1, $2, $3, $4, $5, $6, $7::jsonb, coalesce($8::timestamptz, now()))
+       on conflict (slug) do nothing`,
+      [p.slug, p.title, p.summary ?? "", p.body ?? "", p.category ?? "roundup", p.coverImage ?? null, JSON.stringify(p.sources ?? []), p.publishedAt ?? null],
+    );
+    await client.query("insert into bst_meta.migrations (name) values ($1) on conflict do nothing", [marker]);
+    console.log(`[migrate] Added news post ${p.slug}`);
+  }
+
   const { rows } = await client.query("select count(*)::int as n from public.products");
   if (rows[0].n === 0) {
     console.log("[migrate] Shop is empty; loading seed.sql");

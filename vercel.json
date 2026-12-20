@@ -7,6 +7,10 @@
     {
       "path": "/api/cron/settle-auctions",
       "schedule": "35 17 * * *"
+    },
+    {
+      "path": "/api/cron/card-prices",
+      "schedule": "10 4 * * *"
     }
   ]
 }
