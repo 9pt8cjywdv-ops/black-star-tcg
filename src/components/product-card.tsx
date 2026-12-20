@@ -7,12 +7,7 @@ import { ProductImage } from "./product-image";
 function tagFor(p: Product): string {
   if (p.isPreorder) return "Pre-order";
   if (p.stock < 1) return "Sold out";
-  if (p.type === "graded") return "Graded";
-  if (p.type === "single") return "Single";
-  if (p.isFeatured) return "Best seller";
-  if (p.stock <= 3) return "Low stock";
-  if (p.language !== "English") return p.language;
-  return "In stock";
+  return `${p.stock} in stock`;
 }
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
