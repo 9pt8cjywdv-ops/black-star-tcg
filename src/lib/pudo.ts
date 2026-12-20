@@ -8,7 +8,14 @@ import "server-only";
  * Pudo lockers run on The Courier Guy's ShipLogic platform (api.shiplogic.com). The key is
  * created in portal.thecourierguy.co.za under Integrations → API keys.
  */
-const BASE = "https://api.shiplogic.com";
+/** The Courier Guy's own ShipLogic host first, then ShipLogic's shared host (with and without /v2). */
+const BASES = [
+  "https://api.portal.thecourierguy.co.za",
+  "https://api.portal.thecourierguy.co.za/v2",
+  "https://api.shiplogic.com/v2",
+  "https://api.shiplogic.com",
+];
+let workingBase: string | null = null;
 const apiKey = () => (process.env.PUDO_API_KEY || process.env.Pudo_Api_Key || "").trim();
 /** Parcels are dropped at any Pudo kiosk/locker: K0000 is The Courier Guy's generic drop-off ID. */
 const ORIGIN_ID = () => (process.env.PUDO_ORIGIN_TERMINAL || "K0000").trim();
@@ -19,17 +26,27 @@ export type Locker = { code: string; name: string; address: string; lat: number;
 async function shiplogic(path: string, init?: RequestInit): Promise<unknown> {
   const key = apiKey();
   if (!key) throw new Error("PUDO_API_KEY is not set");
-  const res = await fetch(`${BASE}${path}`, {
-    ...init,
-    cache: "no-store",
-    signal: AbortSignal.timeout(10000),
-    headers: { Authorization: `Bearer ${key}`, Accept: "application/json", "Content-Type": "application/json" },
-  });
-  if (!res.ok) {
-    const body = (await res.text().catch(() => "")).slice(0, 300);
-    throw new Error(`ShipLogic ${path.split("?")[0]} returned ${res.status} ${body}`);
+  const failures: string[] = [];
+  for (const base of workingBase ? [workingBase] : BASES) {
+    const res = await fetch(`${base}${path}`, {
+      ...init,
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+      headers: { Authorization: `Bearer ${key}`, Accept: "application/json", "Content-Type": "application/json" },
+    }).catch((e: Error) => {
+      failures.push(`${base}: ${e.message}`);
+      return null;
+    });
+    if (!res) continue;
+    if (res.ok) {
+      if (!workingBase) console.log("ShipLogic host in use:", base);
+      workingBase = base;
+      return res.json();
+    }
+    const body = (await res.text().catch(() => "")).slice(0, 120);
+    failures.push(`${base}: ${res.status} ${body}`);
   }
-  return res.json();
+  throw new Error(`ShipLogic ${path.split("?")[0]} failed (${failures.join(" | ")}) [key length ${key.length}]`);
 }
 
 function listOf(raw: unknown): Record<string, unknown>[] {
