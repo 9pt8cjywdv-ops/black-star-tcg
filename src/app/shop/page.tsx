@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { FilterDropdowns } from "@/components/filter-dropdowns";
 import { FiltersPanel } from "@/components/filters-panel";
 import { ProductCard } from "@/components/product-card";
 import {
@@ -104,7 +105,43 @@ async function ShopContent({ searchParams }: { searchParams: Search }) {
       )}
 
       <div className="flex flex-wrap items-start gap-8">
-        <FiltersPanel activeCount={[view !== "all", type, game, inStockOnly].filter(Boolean).length}>
+        <FiltersPanel
+          dropdowns={
+            <FilterDropdowns
+              selects={[
+                {
+                  label: "Section",
+                  value: view ?? "all",
+                  options: (Object.keys(SHOP_VIEWS) as (keyof typeof SHOP_VIEWS)[]).map((v) => ({ label: SHOP_VIEWS[v], value: v, href: href({ view: v, type: undefined }) })),
+                },
+                {
+                  label: "Product type",
+                  value: type ?? "",
+                  options: [
+                    { label: "All types", value: "", href: href({ type: undefined }) },
+                    ...typeChoices.map((t) => ({ label: PRODUCT_TYPES[t], value: t, href: href({ type: t }) })),
+                  ],
+                },
+                {
+                  label: "Game",
+                  value: game ?? "",
+                  options: [
+                    { label: "All games", value: "", href: href({ game: undefined }) },
+                    ...(Object.keys(GAMES) as (keyof typeof GAMES)[]).map((g) => ({ label: GAMES[g], value: g, href: href({ game: g }) })),
+                  ],
+                },
+                {
+                  label: "Stock",
+                  value: inStockOnly ? "1" : "",
+                  options: [
+                    { label: "Everything", value: "", href: href({ stock: undefined }) },
+                    { label: "In stock only", value: "1", href: href({ stock: "1" }) },
+                  ],
+                },
+              ]}
+            />
+          }
+        >
           <FilterGroup title="Section">
             {(Object.keys(SHOP_VIEWS) as (keyof typeof SHOP_VIEWS)[]).map((v) => (
               <Chip key={v} href={href({ view: v, type: undefined })} active={view === v && !type}>
