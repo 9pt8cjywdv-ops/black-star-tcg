@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/shop?view=sealed", label: "Sealed", match: (p: string, v: string | null) => p === "/shop" && v === "sealed" },
   { href: "/shop?view=singles", label: "Singles & graded", match: (p: string, v: string | null) => p === "/shop" && v === "singles" },
   { href: "/auctions", label: "Auction house", match: (p: string) => p.startsWith("/auctions"), cyan: true },
+  { href: "/raffle", label: "Raffle", match: (p: string) => p.startsWith("/raffle") },
   { href: "/shop?view=preorders", label: "Pre-orders", match: (p: string, v: string | null) => p === "/shop" && v === "preorders" },
 ];
 
