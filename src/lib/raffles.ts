@@ -4,8 +4,8 @@ import { isSupabaseConfigured } from "./config";
 import { createServiceClient } from "./supabase/server";
 import { StoreError } from "./types";
 
-/** One raffle entry for every R250 of products in a paid order (shipping not counted). */
-export const RAND_PER_ENTRY = 250;
+/** One raffle entry for every R500 of products in a paid order (shipping not counted). */
+export const RAND_PER_ENTRY = 500;
 export const CENTS_PER_ENTRY = RAND_PER_ENTRY * 100;
 export const ticketsFor = (subtotalCents: number) => Math.max(0, Math.floor(subtotalCents / CENTS_PER_ENTRY));
 

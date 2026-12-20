@@ -143,11 +143,11 @@ export function CheckoutForm() {
                   {ship.quote && !ship.loading && <span className="block text-xs text-muted">{ship.quote.detail}</span>}
                 </dd>
               </div>
-              {Math.floor(quote.subtotalCents / 25_000) > 0 && (
+              {Math.floor(quote.subtotalCents / 50_000) > 0 && (
                 <div className="flex justify-between gap-3 text-sm">
                   <dt className="text-muted">Weekly raffle</dt>
                   <dd className="text-right text-gold">
-                    {Math.floor(quote.subtotalCents / 25_000)} {Math.floor(quote.subtotalCents / 25_000) === 1 ? "entry" : "entries"}
+                    {Math.floor(quote.subtotalCents / 50_000)} {Math.floor(quote.subtotalCents / 50_000) === 1 ? "entry" : "entries"}
                   </dd>
                 </div>
               )}

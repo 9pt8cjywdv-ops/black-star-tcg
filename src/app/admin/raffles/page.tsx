@@ -16,7 +16,7 @@ export default function AdminRaffles() {
         <Link href="/admin/raffles/new" className="btn-gold">Add raffle</Link>
       </div>
       <p className="max-w-3xl text-sm text-muted">
-        Paid orders earn one entry per R250 of products while a raffle is open. After it closes, open the raffle, have your
+        Paid orders earn one entry per R500 of products while a raffle is open. After it closes, open the raffle, have your
         independent person present, and press Draw the winner. Download the entry list for their records.
       </p>
       <Suspense fallback={<p className="text-muted">Loading…</p>}>
