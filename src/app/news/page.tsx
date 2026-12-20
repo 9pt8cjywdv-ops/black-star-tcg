@@ -68,7 +68,8 @@ async function Body({ searchParams }: { searchParams: Promise<{ c?: string }> })
         </section>
 
         <aside aria-label="Card prices" className="flex flex-col gap-6">
-          <PriceList title="Top chase cards right now" note="Highest TCGplayer market price, newest sets" cards={board.top} />
+          <PriceList title="Top 20 most valuable cards" note="Any set, any era. TCGplayer market price, ungraded" cards={board.allTime} />
+          <PriceList title="Top chase cards from the newest sets" note="The cards worth pulling from packs on shelves now" cards={board.top} />
           {board.rising.length > 0 && (
             <PriceList title="Rising this week" note="7-day average vs 30-day average, Cardmarket" cards={board.rising} rising />
           )}

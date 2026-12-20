@@ -1,4 +1,5 @@
 import "server-only";
+import { CARD_WATCHLIST } from "./card-watchlist";
 import { isSupabaseConfigured } from "./config";
 import { createServiceClient } from "./supabase/server";
 import { StoreError } from "./types";
@@ -124,6 +125,7 @@ export type CardPrice = {
   usdMarket: number | null;
   eurAvg7: number | null;
   eurAvg30: number | null;
+  source: "recent" | "watchlist";
   updatedAt: string;
 };
 
@@ -137,18 +139,18 @@ const toCard = (r: any): CardPrice => ({
   usdMarket: r.usd_market === null ? null : Number(r.usd_market),
   eurAvg7: r.eur_avg7 === null ? null : Number(r.eur_avg7),
   eurAvg30: r.eur_avg30 === null ? null : Number(r.eur_avg30),
+  source: r.source ?? "recent",
   updatedAt: r.updated_at,
 });
 
 export async function priceBoard() {
-  if (!isSupabaseConfigured) return { top: [], rising: [], updatedAt: null as string | null };
+  if (!isSupabaseConfigured) return { allTime: [], top: [], rising: [], updatedAt: null as string | null };
   const { data, error } = await db().from("card_prices").select("*");
   if (error) throw new Error(error.message);
   const cards = (data ?? []).map(toCard);
-  const top = cards
-    .filter((c) => c.usdMarket !== null)
-    .sort((a, b) => b.usdMarket! - a.usdMarket!)
-    .slice(0, 12);
+  const priced = cards.filter((c) => c.usdMarket !== null).sort((a, b) => b.usdMarket! - a.usdMarket!);
+  const allTime = priced.slice(0, 20);
+  const top = priced.filter((c) => c.source === "recent").slice(0, 10);
   const rising = cards
     .filter((c) => c.eurAvg7 !== null && c.eurAvg30 !== null && c.eurAvg30 >= 8)
     .map((c) => ({ ...c, change: c.eurAvg7! / c.eurAvg30! - 1 }))
@@ -156,10 +158,33 @@ export async function priceBoard() {
     .sort((a, b) => b.change - a.change)
     .slice(0, 8);
   const updatedAt = cards.reduce<string | null>((m, c) => (!m || c.updatedAt > m ? c.updatedAt : m), null);
-  return { top, rising, updatedAt };
+  const complete = cards.some((c) => c.source === "watchlist");
+  return { allTime, top, rising, updatedAt: complete ? updatedAt : null };
 }
 
 const TCGDEX = "https://api.tcgdex.net/v2/en";
+
+/** Market price of the card's main printing in USD (TCGplayer), falling back to the mid listing. */
+function toRow(d: any, source: "recent" | "watchlist") {
+  const tp = d.pricing?.tcgplayer ?? {};
+  const variants = Object.values(tp).filter((v: any) => v && typeof v === "object") as any[];
+  const usd = variants.map((v) => v.marketPrice ?? v.midPrice).filter((n) => typeof n === "number" && n > 0);
+  const cm = d.pricing?.cardmarket ?? {};
+  return {
+    card_id: d.id,
+    name: d.name,
+    set_id: d.set?.id ?? "",
+    set_name: d.set?.name ?? "",
+    local_id: d.localId,
+    rarity: d.rarity ?? null,
+    image_url: d.image ? `${d.image}/low.webp` : null,
+    usd_market: usd.length ? Math.max(...usd) : null,
+    eur_avg7: cm.avg7 ?? null,
+    eur_avg30: cm.avg30 ?? null,
+    source,
+    updated_at: new Date().toISOString(),
+  };
+}
 
 async function getJson(url: string): Promise<any> {
   const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(10000) });
@@ -189,31 +214,26 @@ export async function refreshCardPrices(): Promise<{ cards: number; sets: string
     const official = set.cardCount?.official ?? 0;
     const chase = (set.cards as any[]).filter((c) => Number(c.localId) > official);
     const details = await inBatches(chase, 6, (c) => getJson(`${TCGDEX}/cards/${encodeURIComponent(c.id)}`).catch(() => null));
-    for (const d of details) {
-      if (!d) continue;
-      const tp = d.pricing?.tcgplayer ?? {};
-      const variant = Object.values(tp).find((v: any) => v && typeof v === "object" && v.marketPrice) as any;
-      const cm = d.pricing?.cardmarket ?? {};
-      rows.push({
-        card_id: d.id,
-        name: d.name,
-        set_id: s.id,
-        set_name: set.name,
-        local_id: d.localId,
-        rarity: d.rarity ?? null,
-        image_url: d.image ? `${d.image}/low.webp` : null,
-        usd_market: variant?.marketPrice ?? null,
-        eur_avg7: cm.avg7 ?? null,
-        eur_avg30: cm.avg30 ?? null,
-        updated_at: new Date().toISOString(),
-      });
-    }
+    for (const d of details) if (d) rows.push(toRow(d, "recent"));
   }
+  const seen = new Set(rows.map((r) => r.card_id));
+  const watch = CARD_WATCHLIST.filter((id) => !seen.has(id));
+  const watched = await inBatches(watch, 6, (id) => getJson(`${TCGDEX}/cards/${encodeURIComponent(id)}`).catch(() => null));
+  for (const d of watched) if (d) rows.push(toRow(d, "watchlist"));
   if (rows.length) {
     const { error } = await client.from("card_prices").upsert(rows, { onConflict: "card_id" });
     if (error) throw new Error(error.message);
     // Drop cards from sets that have rotated off the board.
-    await client.from("card_prices").delete().not("set_id", "in", `(${sets.map((s) => `"${s.id}"`).join(",")})`);
+    await client
+      .from("card_prices")
+      .delete()
+      .eq("source", "recent")
+      .not("set_id", "in", `(${sets.map((s) => `"${s.id}"`).join(",")})`);
+    await client
+      .from("card_prices")
+      .delete()
+      .eq("source", "watchlist")
+      .not("card_id", "in", `(${CARD_WATCHLIST.map((id) => `"${id}"`).join(",")})`);
   }
   return { cards: rows.length, sets: sets.map((s) => s.name) };
 }
