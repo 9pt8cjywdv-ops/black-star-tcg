@@ -126,9 +126,11 @@ async function ShopContent({ searchParams }: { searchParams: Search }) {
               </Chip>
             ))}
           </FilterGroup>
-          <Chip href={href({ stock: inStockOnly ? undefined : "1" })} active={inStockOnly}>
-            In stock only
-          </Chip>
+          <div className="flex">
+            <Chip href={href({ stock: inStockOnly ? undefined : "1" })} active={inStockOnly}>
+              In stock only
+            </Chip>
+          </div>
         </FiltersPanel>
 
         <section className="min-w-0 flex-[999_1_560px]" aria-label="Products">
@@ -168,9 +170,9 @@ async function ShopContent({ searchParams }: { searchParams: Search }) {
 
 function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-2.5">
       <span className="eyebrow text-muted">{title}</span>
-      {children}
+      <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );
 }
@@ -180,8 +182,8 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
     <Link
       href={href}
       aria-current={active ? "true" : undefined}
-      className={`flex h-11 items-center rounded-xl border px-3.5 text-[15px] ${
-        active ? "border-gold bg-gold font-semibold text-ink" : "border-line bg-panel text-text hover:border-muted"
+      className={`inline-flex h-9 items-center rounded-full border px-3.5 text-sm whitespace-nowrap ${
+        active ? "border-gold bg-gold font-semibold text-ink" : "border-line bg-ink/60 text-soft hover:border-gold hover:text-text"
       }`}
     >
       {children}
