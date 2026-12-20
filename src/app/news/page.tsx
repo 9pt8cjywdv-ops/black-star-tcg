@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { after, connection } from "next/server";
 import { Suspense } from "react";
-import { listNews, NEWS_CATEGORIES, priceBoard, pricesNeedRefresh, refreshCardPrices, type CardPrice, type NewsCategory } from "@/lib/news";
+import { listNews, NEWS_CATEGORIES, priceBoard, usdToZar, pricesNeedRefresh, refreshCardPrices, type CardPrice, type NewsCategory } from "@/lib/news";
 
 export const metadata: Metadata = {
   title: "Pokémon news",
@@ -36,7 +36,8 @@ async function Body({ searchParams }: { searchParams: Promise<{ c?: string }> })
   await connection();
   const { c } = await searchParams;
   const category = c && c in NEWS_CATEGORIES ? (c as NewsCategory) : undefined;
-  const [posts, board] = await Promise.all([listNews({ category }), priceBoard()]);
+  const [posts, board, fx] = await Promise.all([listNews({ category }), priceBoard(), usdToZar()]);
+  const rate = fx?.rate ?? null;
   if (await pricesNeedRefresh(board.updatedAt)) {
     after(() => refreshCardPrices().catch((e) => console.error("Card price refresh failed", e)));
   }
@@ -68,15 +69,19 @@ async function Body({ searchParams }: { searchParams: Promise<{ c?: string }> })
         </section>
 
         <aside aria-label="Card prices" className="flex flex-col gap-6">
-          <PriceList title="Top 20 cards from the last 12 months" note="Most valuable chase cards from sets released in the past year. TCGplayer market price, ungraded" cards={board.top} />
+          <PriceList title="Top 20 cards from the last 12 months" note="Most valuable chase cards from sets released in the past year. TCGplayer market price, ungraded" cards={board.top} rate={rate} />
           {board.risers.length > 0 && (
-            <PriceList title="Top risers" note="7-day average vs 30-day average, Cardmarket" cards={board.risers} />
+            <PriceList title="Top risers" note="7-day average vs 30-day average, Cardmarket" cards={board.risers} rate={rate} />
           )}
           {board.fallers.length > 0 && (
-            <PriceList title="Top fallers" note="7-day average vs 30-day average, Cardmarket" cards={board.fallers} />
+            <PriceList title="Top fallers" note="7-day average vs 30-day average, Cardmarket" cards={board.fallers} rate={rate} />
           )}
           {board.updatedAt ? (
-            <p className="text-xs text-muted">Prices updated {date(board.updatedAt)}. US market prices in dollars, for guidance only.</p>
+            <p className="text-xs text-muted">
+              Prices updated {date(board.updatedAt)}. US market prices
+              {rate ? ` converted at R${rate.toFixed(2)} to the dollar` : " in dollars"}, for guidance only. South African
+              prices can differ.
+            </p>
           ) : (
             <p className="text-xs text-muted">Card prices are loading for the first time. Refresh in a minute.</p>
           )}
@@ -86,7 +91,10 @@ async function Body({ searchParams }: { searchParams: Promise<{ c?: string }> })
   );
 }
 
-function PriceList({ title, note, cards }: { title: string; note: string; cards: (CardPrice & { change?: number })[] }) {
+const zar = (usd: number, rate: number) =>
+  `R${(Math.round((usd * rate) / 10) * 10).toLocaleString("en-ZA").replace(/\u00a0/g, " ")}`;
+
+function PriceList({ title, note, cards, rate }: { title: string; note: string; cards: (CardPrice & { change?: number })[]; rate: number | null }) {
   if (!cards.length) return null;
   return (
     <div className="card p-5">
@@ -107,7 +115,14 @@ function PriceList({ title, note, cards }: { title: string; note: string; cards:
               <span className="truncate text-xs text-muted">{c.setName} · {c.localId}{c.rarity ? ` · ${c.rarity}` : ""}</span>
             </span>
             <span className="flex flex-col items-end">
-              {c.usdMarket !== null && <span className="font-display text-sm font-bold text-gold">${c.usdMarket.toLocaleString("en-US", { maximumFractionDigits: 0 })}</span>}
+              {c.usdMarket !== null && (
+                <span className="font-display text-sm font-bold text-gold">
+                  {rate ? zar(c.usdMarket, rate) : `$${c.usdMarket.toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
+                </span>
+              )}
+              {c.usdMarket !== null && rate && (
+                <span className="text-[11px] text-muted">${c.usdMarket.toLocaleString("en-US", { maximumFractionDigits: 0 })}</span>
+              )}
               {c.change !== undefined && (
                 <span className={`text-xs font-semibold ${c.change >= 0 ? "text-cyan" : "text-danger"}`}>
                   {c.change >= 0 ? "+" : "−"}{Math.abs(Math.round(c.change * 100))}%

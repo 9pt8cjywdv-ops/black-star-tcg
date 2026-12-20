@@ -244,6 +244,41 @@ export async function refreshCardPrices(): Promise<{ cards: number; sets: string
 /** Bump when the board's card selection changes, so the next page view refreshes at once. */
 const PRICE_SCOPE = "sets-12-months";
 
+/**
+ * US dollar to Rand rate, refreshed at most once a day (European Central Bank rate via
+ * Frankfurter, with open.er-api.com as a fallback). Null if neither can be reached.
+ */
+export async function usdToZar(): Promise<{ rate: number; date: string } | null> {
+  if (!isSupabaseConfigured) return null;
+  const client = db();
+  const { data } = await client.from("app_settings").select("value").eq("key", "usd_zar").maybeSingle();
+  let cached: { rate: number; date: string; fetchedAt: string } | null = null;
+  try {
+    cached = data ? JSON.parse((data as any).value) : null;
+  } catch {
+    cached = null;
+  }
+  if (cached && Date.now() - Date.parse(cached.fetchedAt) < 24 * 3600_000) return cached;
+  const sources: [string, (j: any) => number | undefined, (j: any) => string | undefined][] = [
+    ["https://api.frankfurter.app/latest?from=USD&to=ZAR", (j) => j?.rates?.ZAR, (j) => j?.date],
+    ["https://open.er-api.com/v6/latest/USD", (j) => j?.rates?.ZAR, (j) => j?.time_last_update_utc],
+  ];
+  for (const [url, pickRate, pickDate] of sources) {
+    try {
+      const j = await getJson(url);
+      const rate = Number(pickRate(j));
+      if (rate > 5 && rate < 100) {
+        const fresh = { rate, date: String(pickDate(j) ?? new Date().toISOString()), fetchedAt: new Date().toISOString() };
+        await client.from("app_settings").upsert({ key: "usd_zar", value: JSON.stringify(fresh), updated_at: fresh.fetchedAt });
+        return fresh;
+      }
+    } catch (e) {
+      console.error("Exchange rate unavailable", url, e);
+    }
+  }
+  return cached;
+}
+
 /** True if prices are missing or older than a day, and no refresh started in the last 10 minutes. */
 export async function pricesNeedRefresh(updatedAt: string | null): Promise<boolean> {
   if (!isSupabaseConfigured) return false;
