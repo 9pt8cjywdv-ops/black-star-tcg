@@ -1,9 +1,15 @@
 import Link from "next/link";
 import { BUSINESS } from "@/lib/business";
+import { NewsletterForm } from "./signup-forms";
 
 export function SiteFooter() {
   return (
     <footer className="mt-16 border-t border-line">
+      <div className="container-bst border-b border-line py-8 text-sm text-muted">
+        <div className="max-w-xl">
+          <NewsletterForm />
+        </div>
+      </div>
       <div className="container-bst grid gap-8 py-10 text-sm text-muted md:grid-cols-4">
         <div className="flex flex-col gap-2">
           <span className="font-display text-base font-bold text-text">
@@ -21,6 +27,7 @@ export function SiteFooter() {
           <Link href="/auctions" className="hover:text-gold">Auction house</Link>
           <Link href="/raffle" className="hover:text-gold">Monthly raffle</Link>
           <Link href="/news" className="hover:text-gold">Pokémon news</Link>
+          <Link href="/sell" className="hover:text-gold">Sell your cards</Link>
         </div>
         <div className="flex flex-col gap-2">
           <span className="font-semibold text-text">Help</span>
@@ -31,6 +38,7 @@ export function SiteFooter() {
         </div>
         <div className="flex flex-col gap-2">
           <span className="font-semibold text-text">Company</span>
+          <Link href="/about" className="hover:text-gold">About us</Link>
           <Link href="/contact" className="hover:text-gold">Contact us</Link>
           <Link href="/policies/privacy" className="hover:text-gold">Privacy (POPIA)</Link>
           <Link href="/policies/terms" className="hover:text-gold">Terms of sale</Link>

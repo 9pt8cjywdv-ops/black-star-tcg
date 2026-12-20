@@ -260,7 +260,12 @@ export class SupabaseStore implements DataStore {
       p_reference: reference,
     });
     if (error) fail(error);
-    return (await this.getOrder(orderId))!;
+    const order = (await this.getOrder(orderId))!;
+    if (order.status === "paid") {
+      // Confirmation to the customer and a heads-up to the shop; each is sent once.
+      await import("../email").then((m) => m.emailOrderPaid(order)).catch((e) => console.error("Order email failed", e));
+    }
+    return order;
   }
 
   async setPaymentCheckout(orderId: string, provider: string, reference: string) {
@@ -305,6 +310,9 @@ export class SupabaseStore implements DataStore {
     if (error) fail(error);
     const order = await this.getOrder(orderId);
     if (!order) throw new StoreError("Order not found");
+    if (patch.trackingNumber && order.status !== "pending_payment") {
+      await import("../email").then((m) => m.emailOrderShipped(order)).catch((e) => console.error("Shipping email failed", e));
+    }
     return order;
   }
 

@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { parseZarToCents } from "@/lib/money";
-import { drawRaffle, listRaffleEntries, saveRaffle } from "@/lib/raffles";
+import { emailRaffleWinner } from "@/lib/email";
+import { drawRaffle, getRaffle, listRaffleEntries, saveRaffle } from "@/lib/raffles";
 import { sastInputToIso } from "@/lib/sast";
 import { getStore } from "@/lib/store";
 import { StoreError } from "@/lib/types";
@@ -65,6 +66,8 @@ export async function drawRaffleAction(id: string): Promise<{ message: string; o
   try {
     const { ticket, total } = await drawRaffle(id);
     const winner = (await listRaffleEntries(id)).find((e) => ticket >= e.firstTicket && ticket <= e.lastTicket);
+    const raffle = await getRaffle(id);
+    if (winner && raffle) await emailRaffleWinner(winner.email, winner.customerName, raffle.title, id);
     revalidatePath("/raffle");
     revalidatePath(`/admin/raffles/${id}`);
     return {

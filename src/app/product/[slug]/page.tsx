@@ -3,17 +3,25 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AddToCart } from "@/components/cart/add-to-cart";
+import { StockAlertForm } from "@/components/signup-forms";
 import { ProductCard } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
 import { GAMES, PRODUCT_TYPES } from "@/lib/catalog";
 import { formatZar } from "@/lib/money";
 import { getCatalog, getProductPage } from "@/lib/queries";
+import { productJsonLd } from "@/lib/seo";
 
 type Params = Promise<{ slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const product = await getProductPage((await params).slug);
-  return product ? { title: product.name, description: product.description } : { title: "Product not found" };
+  if (!product) return { title: "Product not found" };
+  return {
+    title: product.name,
+    description: product.description || `${product.name} from Black Star TCG, shipped from Centurion.`,
+    alternates: { canonical: `/product/${product.slug}` },
+    openGraph: { title: product.name, type: "website", ...(product.imageUrl ? { images: [product.imageUrl] } : {}) },
+  };
 }
 
 export default function ProductPage({ params }: { params: Params }) {
@@ -44,6 +52,10 @@ async function ProductDetail({ params }: { params: Params }) {
 
   return (
     <div className="container-bst pt-8 pb-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd(product)).replace(/</g, "\\u003c") }}
+      />
       <nav aria-label="Breadcrumb" className="text-sm text-muted">
         <Link href="/" className="text-gold underline">Home</Link> /{" "}
         <Link href="/shop" className="text-gold underline">Shop</Link> / {PRODUCT_TYPES[product.type]}
@@ -70,6 +82,9 @@ async function ProductDetail({ params }: { params: Params }) {
             )}
           </div>
           {product.description && <p className="leading-relaxed text-soft">{product.description}</p>}
+          {product.stock < 1 && !product.isPreorder && !product.stockNote ? (
+            <StockAlertForm productId={product.id} />
+          ) : null}
           <AddToCart
             withQuantity
             product={{

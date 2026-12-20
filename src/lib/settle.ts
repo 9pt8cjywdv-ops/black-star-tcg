@@ -13,6 +13,10 @@ export async function settleEndedLots(): Promise<{ settled: number[]; failed: nu
       // Shipping is priced when the winner chooses where it goes (saveOrderShipping).
       await store.settleLot(lot.id, { freeShippingThresholdCents: 0, flatShippingCents: 0 });
       settled.push(lot.lotNumber);
+      const order = (await store.listOrders()).find((o) => o.auctionId === lot.id);
+      if (order) {
+        await import("./email").then((m) => m.emailAuctionWon(order, lot.title)).catch((e) => console.error("Auction email failed", e));
+      }
     } catch (e) {
       console.error(`Settling lot ${lot.lotNumber} failed`, e);
       failed.push(lot.lotNumber);

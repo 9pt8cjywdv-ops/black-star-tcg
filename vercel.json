@@ -11,6 +11,10 @@
     {
       "path": "/api/cron/card-prices",
       "schedule": "10 4 * * *"
+    },
+    {
+      "path": "/api/cron/newsletter",
+      "schedule": "30 8 * * 1"
     }
   ]
 }

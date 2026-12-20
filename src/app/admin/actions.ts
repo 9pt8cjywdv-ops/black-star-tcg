@@ -83,7 +83,7 @@ export async function saveProductAction(id: string | null, _prev: FormState, for
     let imageUrl = d.imageUrl;
     const file = form.get("photo");
     if (file instanceof File && file.size > 0) imageUrl = await uploadImage(file, d.slug);
-    await getStore().saveProduct({
+    const saved = await getStore().saveProduct({
       ...(id ? { id } : {}),
       name: d.name,
       slug: d.slug,
@@ -103,6 +103,10 @@ export async function saveProductAction(id: string | null, _prev: FormState, for
       isActive: form.get("isActive") === "on",
       sortOrder: d.sortOrder,
     });
+    if (saved.stock > 0 && isSupabaseConfigured) {
+      // Tell anyone who asked to be notified that it's back.
+      await import("@/lib/signups").then((m) => m.sendBackInStock(saved.id)).catch((e) => console.error("Back-in-stock emails failed", e));
+    }
   } catch (e) {
     if (e instanceof StoreError) return { error: e.message };
     throw e;
