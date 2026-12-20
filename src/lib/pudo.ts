@@ -5,7 +5,9 @@ import { distanceKm, ORIGIN, PUDO_FALLBACK_CENTS, type BoxSize } from "./shippin
  * The Courier Guy's Pudo locker API (https://api-pudo.co.za). Needs PUDO_API_KEY, generated in the
  * Pudo account. Without it, or if Pudo is down, lockers can't be listed and the fallback prices apply.
  */
-const BASE = "https://api-tcg.co.za";
+/** Pudo has served its API from both hosts; the first that answers is remembered. */
+const BASES = ["https://api-pudo.co.za/api/v1", "https://api-tcg.co.za/api/v1", "https://api-tcg.co.za"];
+let workingBase: string | null = null;
 const apiKey = () => (process.env.PUDO_API_KEY || process.env.Pudo_Api_Key || "").trim();
 
 export type Locker = { code: string; name: string; address: string; lat: number; lng: number };
@@ -13,15 +15,25 @@ export type Locker = { code: string; name: string; address: string; lat: number;
 async function pudo(path: string, init?: RequestInit): Promise<unknown> {
   const key = apiKey();
   if (!key) throw new Error("PUDO_API_KEY is not set");
-  const sep = path.includes("?") ? "&" : "?";
-  const res = await fetch(`${BASE}${path}${sep}api_key=${encodeURIComponent(key)}`, {
-    ...init,
-    cache: "no-store",
-    signal: AbortSignal.timeout(8000),
-    headers: { Authorization: `Bearer ${key}`, Accept: "application/json", "Content-Type": "application/json" },
-  });
-  if (!res.ok) throw new Error(`Pudo ${path} returned ${res.status}`);
-  return res.json();
+  const failures: string[] = [];
+  for (const base of workingBase ? [workingBase] : BASES) {
+    const res = await fetch(`${base}${path}`, {
+      ...init,
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+      headers: { Authorization: `Bearer ${key}`, Accept: "application/json", "Content-Type": "application/json" },
+    }).catch((e: Error) => {
+      failures.push(`${base}: ${e.message}`);
+      return null;
+    });
+    if (!res) continue;
+    if (res.ok) {
+      workingBase = base;
+      return res.json();
+    }
+    failures.push(`${base}: ${res.status}`);
+  }
+  throw new Error(`Pudo ${path} failed (${failures.join("; ")})`);
 }
 
 let lockerCache: { at: number; lockers: Locker[] } | null = null;
