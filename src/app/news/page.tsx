@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { after, connection } from "next/server";
 import { Suspense } from "react";
+import { formatZar } from "@/lib/money";
 import { listNews, NEWS_CATEGORIES, priceBoard, usdToZar, pricesNeedRefresh, refreshCardPrices, type CardPrice, type NewsCategory } from "@/lib/news";
 
 export const metadata: Metadata = {
@@ -91,8 +92,8 @@ async function Body({ searchParams }: { searchParams: Promise<{ c?: string }> })
   );
 }
 
-const zar = (usd: number, rate: number) =>
-  `R${(Math.round((usd * rate) / 10) * 10).toLocaleString("en-ZA").replace(/\u00a0/g, " ")}`;
+/** Rand value rounded to the nearest R10, in the shop's usual format (R4,520). */
+const zar = (usd: number, rate: number) => formatZar(Math.round((usd * rate) / 10) * 1000);
 
 function PriceList({ title, note, cards, rate }: { title: string; note: string; cards: (CardPrice & { change?: number })[]; rate: number | null }) {
   if (!cards.length) return null;
