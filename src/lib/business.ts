@@ -35,8 +35,8 @@ export const CHARITY = {
     address: "7 Mount Oklahoma Street, Midlands Estate, Centurion, 1692",
     /** SARS exemption reference number, used as the Section 18A (PBO) number. Section 18A effective 2026-04-23. */
     pboNumber: "930089239",
-    /** CIPC registration number (NPC), not on the SARS letter. */
-    npcRegistration: "",
+    /** CIPC registration number (COR14.3, registered 15 October 2025). */
+    npcRegistration: "2025/809300/08",
     taxNumber: "9303808266",
     signatory: "",
   },
