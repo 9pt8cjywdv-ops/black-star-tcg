@@ -9,12 +9,12 @@ export type BoxSize = "XS" | "S" | "M" | "L" | "XL";
 export const BOX_ORDER: BoxSize[] = ["XS", "S", "M", "L", "XL"];
 
 /** Pudo locker boxes (cm, kg) from The Courier Guy's locker API. */
-export const PUDO_BOXES: Record<BoxSize, { dims: string; litres: number; maxKg: number }> = {
-  XS: { dims: "17 × 8 × 60 cm", litres: 8.16, maxKg: 2 },
-  S: { dims: "41 × 8 × 60 cm", litres: 19.68, maxKg: 5 },
-  M: { dims: "41 × 19 × 60 cm", litres: 46.74, maxKg: 10 },
-  L: { dims: "41 × 41 × 60 cm", litres: 100.86, maxKg: 15 },
-  XL: { dims: "41 × 69 × 60 cm", litres: 169.74, maxKg: 20 },
+export const PUDO_BOXES: Record<BoxSize, { dims: string; litres: number; maxKg: number; cm: [number, number, number] }> = {
+  XS: { dims: "17 × 8 × 60 cm", litres: 8.16, maxKg: 2, cm: [60, 17, 8] },
+  S: { dims: "41 × 8 × 60 cm", litres: 19.68, maxKg: 5, cm: [60, 41, 8] },
+  M: { dims: "41 × 19 × 60 cm", litres: 46.74, maxKg: 10, cm: [60, 41, 19] },
+  L: { dims: "41 × 41 × 60 cm", litres: 100.86, maxKg: 15, cm: [60, 41, 41] },
+  XL: { dims: "41 × 69 × 60 cm", litres: 169.74, maxKg: 20, cm: [60, 69, 41] },
 };
 
 /** Packed size of one item: volume in litres (with padding), weight in kg, smallest box it fits. */

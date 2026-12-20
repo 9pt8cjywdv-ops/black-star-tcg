@@ -1,126 +1,144 @@
 import "server-only";
-import { distanceKm, ORIGIN, PUDO_FALLBACK_CENTS, type BoxSize } from "./shipping";
 
 /**
  * The Courier Guy's Pudo locker API (https://api-pudo.co.za). Needs PUDO_API_KEY, generated in the
  * Pudo account. Without it, or if Pudo is down, lockers can't be listed and the fallback prices apply.
  */
-/** Pudo has served its API from both hosts; the first that answers is remembered. */
-const BASES = ["https://api-pudo.co.za/api/v1", "https://api-tcg.co.za/api/v1", "https://api-tcg.co.za"];
-let workingBase: string | null = null;
+/**
+ * Pudo lockers run on The Courier Guy's ShipLogic platform (api.shiplogic.com). The key is
+ * created in portal.thecourierguy.co.za under Integrations → API keys.
+ */
+const BASE = "https://api.shiplogic.com";
 const apiKey = () => (process.env.PUDO_API_KEY || process.env.Pudo_Api_Key || "").trim();
+/** Parcels are dropped at any Pudo kiosk/locker: K0000 is The Courier Guy's generic drop-off ID. */
+const ORIGIN_ID = () => (process.env.PUDO_ORIGIN_TERMINAL || "K0000").trim();
+const PROVIDER = "tcg-locker";
 
 export type Locker = { code: string; name: string; address: string; lat: number; lng: number };
 
-async function pudo(path: string, init?: RequestInit): Promise<unknown> {
+async function shiplogic(path: string, init?: RequestInit): Promise<unknown> {
   const key = apiKey();
   if (!key) throw new Error("PUDO_API_KEY is not set");
-  const failures: string[] = [];
-  for (const base of workingBase ? [workingBase] : BASES) {
-    const res = await fetch(`${base}${path}`, {
-      ...init,
-      cache: "no-store",
-      signal: AbortSignal.timeout(8000),
-      headers: { Authorization: `Bearer ${key}`, Accept: "application/json", "Content-Type": "application/json" },
-    }).catch((e: Error) => {
-      failures.push(`${base}: ${e.message}`);
-      return null;
-    });
-    if (!res) continue;
-    if (res.ok) {
-      workingBase = base;
-      return res.json();
-    }
-    failures.push(`${base}: ${res.status}`);
+  const res = await fetch(`${BASE}${path}`, {
+    ...init,
+    cache: "no-store",
+    signal: AbortSignal.timeout(10000),
+    headers: { Authorization: `Bearer ${key}`, Accept: "application/json", "Content-Type": "application/json" },
+  });
+  if (!res.ok) {
+    const body = (await res.text().catch(() => "")).slice(0, 300);
+    throw new Error(`ShipLogic ${path.split("?")[0]} returned ${res.status} ${body}`);
   }
-  throw new Error(`Pudo ${path} failed (${failures.join("; ")})`);
+  return res.json();
 }
 
-let lockerCache: { at: number; lockers: Locker[] } | null = null;
+function listOf(raw: unknown): Record<string, unknown>[] {
+  if (Array.isArray(raw)) return raw;
+  const o = raw as Record<string, unknown>;
+  for (const k of ["pickup_points", "pickupPoints", "data", "results", "items"]) if (Array.isArray(o?.[k])) return o[k] as Record<string, unknown>[];
+  return [];
+}
 
-/** Every Pudo locker, cached for 12 hours. Empty when the API can't be reached. */
-export async function getLockers(): Promise<Locker[]> {
-  if (lockerCache && Date.now() - lockerCache.at < 12 * 3600_000) return lockerCache.lockers;
+function toLocker(p: Record<string, unknown>): Locker {
+  const addr = (p.address ?? {}) as Record<string, unknown>;
+  const address =
+    typeof p.address === "string"
+      ? p.address
+      : String(addr.entered_address ?? [addr.street_address, addr.local_area, addr.city].filter(Boolean).join(", "));
+  return {
+    code: String(p.pickup_point_id ?? p.code ?? p.id ?? ""),
+    name: String(p.name ?? ""),
+    address,
+    lat: Number(p.lat ?? p.latitude ?? addr.lat),
+    lng: Number(p.lng ?? p.longitude ?? addr.lng),
+  };
+}
+
+let logged = false;
+async function pickupPoints(query: string): Promise<Locker[]> {
+  const raw = await shiplogic(`/pickup-points?type=locker&${query}`);
+  const list = listOf(raw);
+  if (!logged && list[0]) {
+    logged = true;
+    console.log("ShipLogic pickup point sample", JSON.stringify(list[0]).slice(0, 600));
+  }
+  return list.map(toLocker).filter((l) => l.code);
+}
+
+let status: { at: number; online: boolean } | null = null;
+
+/** True when the locker API answers (checked at most every 10 minutes). */
+export async function lockersOnline(): Promise<boolean> {
+  if (status && Date.now() - status.at < 600_000) return status.online;
+  let online = false;
   try {
-    const raw = await pudo("/lockers-data");
-    const list = Array.isArray(raw) ? raw : ((raw as { data?: unknown[] })?.data ?? []);
-    const lockers = list
-      .map((l) => l as Record<string, unknown>)
-      .map((l) => ({
-        code: String(l.code ?? l.terminal_id ?? ""),
-        name: String(l.name ?? ""),
-        address: String(l.address ?? ""),
-        lat: Number(l.latitude),
-        lng: Number(l.longitude),
-      }))
-      .filter((l) => l.code && Number.isFinite(l.lat) && Number.isFinite(l.lng));
-    if (lockers.length) lockerCache = { at: Date.now(), lockers };
-    return lockers;
+    online = (await pickupPoints("search=centurion")).length > 0;
   } catch (e) {
     console.error("Pudo lockers unavailable", e);
+  }
+  status = { at: Date.now(), online };
+  return online;
+}
+
+/** Lockers matching a search, or nearest to a point. */
+export async function searchLockers(q: { text?: string; lat?: number; lng?: number }, limit = 8): Promise<Locker[]> {
+  try {
+    if (q.lat !== undefined && q.lng !== undefined) {
+      return (await pickupPoints(`lat=${q.lat}&lng=${q.lng}&order_closest=true`)).slice(0, limit);
+    }
+    const text = (q.text ?? "").trim();
+    if (text.length < 2) return [];
+    return (await pickupPoints(`search=${encodeURIComponent(text)}`)).slice(0, limit);
+  } catch (e) {
+    console.error("Pudo locker search failed", e);
     return [];
   }
 }
 
+/** Confirms a locker code exists (searching by its code). */
 export async function findLocker(code: string): Promise<Locker | null> {
-  return (await getLockers()).find((l) => l.code === code) ?? null;
+  const found = await searchLockers({ text: code }, 20);
+  return found.find((l) => l.code === code) ?? null;
 }
 
-/** Lockers matching a search, or nearest to a point. */
-export async function searchLockers(q: { text?: string; lat?: number; lng?: number }, limit = 8) {
-  const lockers = await getLockers();
-  if (q.lat !== undefined && q.lng !== undefined) {
-    const here = { lat: q.lat, lng: q.lng };
-    return lockers
-      .map((l) => ({ ...l, km: distanceKm(here, l) }))
-      .sort((a, b) => a.km - b.km)
-      .slice(0, limit);
-  }
-  const words = (q.text ?? "").toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return [];
-  return lockers
-    .filter((l) => words.every((w) => `${l.name} ${l.address} ${l.code}`.toLowerCase().includes(w)))
-    .slice(0, limit)
-    .map((l) => ({ ...l, km: distanceKm(ORIGIN, l) }));
-}
-
-/** The locker parcels are dropped at: PUDO_ORIGIN_TERMINAL, else the locker nearest Midstream. */
-export async function originLocker(): Promise<Locker | null> {
-  const fixed = (process.env.PUDO_ORIGIN_TERMINAL ?? "").trim();
-  if (fixed) return (await findLocker(fixed)) ?? { code: fixed, name: fixed, address: "", lat: ORIGIN.lat, lng: ORIGIN.lng };
-  const [nearest] = await searchLockers({ lat: ORIGIN.lat, lng: ORIGIN.lng }, 1);
-  return nearest ?? null;
-}
-
-type RateRow = { rate?: string | number; service_level?: { code?: string } };
+type RateRow = { rate?: number | string; service_level?: { code?: string; name?: string } };
 
 /**
- * Locker-to-locker price (cents, incl. VAT) for each box size from Midstream to the customer's
- * locker. Sizes Pudo doesn't return fall back to PUDO_FALLBACK_CENTS.
+ * Locker-to-locker price (cents, incl. VAT) for these parcels from Midstream to the customer's
+ * locker, from The Courier Guy. Null when it can't be fetched.
  */
-export async function lockerRates(toCode: string): Promise<{ cents: Record<BoxSize, number>; live: boolean }> {
-  const cents = { ...PUDO_FALLBACK_CENTS };
-  let live = false;
+export async function lockerRate(
+  toCode: string,
+  parcels: { length: number; width: number; height: number; kg: number }[],
+): Promise<{ cents: number; service: string } | null> {
   try {
-    const from = await originLocker();
-    if (!from) return { cents, live };
-    const raw = (await pudo("/rates", {
+    const today = new Date().toISOString().slice(0, 10);
+    const raw = (await shiplogic("/rates", {
       method: "POST",
       body: JSON.stringify({
-        collection_address: { terminal_id: from.code },
-        delivery_address: { terminal_id: toCode },
+        collection_pickup_point_id: ORIGIN_ID(),
+        collection_pickup_point_provider: PROVIDER,
+        delivery_pickup_point_id: toCode,
+        delivery_pickup_point_provider: PROVIDER,
+        parcels: parcels.map((p) => ({
+          parcel_description: "Trading cards",
+          submitted_length_cm: p.length,
+          submitted_width_cm: p.width,
+          submitted_height_cm: p.height,
+          submitted_weight_kg: p.kg,
+        })),
+        collection_min_date: today,
+        delivery_min_date: today,
       }),
     })) as { rates?: RateRow[] };
-    for (const r of raw.rates ?? []) {
-      const m = /^L2L(XS|S|M|L|XL)\b/.exec(r.service_level?.code ?? "");
-      const rand = Number(r.rate);
-      if (m && Number.isFinite(rand) && rand > 0) {
-        cents[m[1] as BoxSize] = Math.round(rand * 100);
-        live = true;
-      }
-    }
+    const options = (raw.rates ?? [])
+      .map((r) => ({ cents: Math.round(Number(r.rate) * 100), service: r.service_level?.code ?? r.service_level?.name ?? "" }))
+      .filter((r) => Number.isFinite(r.cents) && r.cents > 0)
+      .sort((a, b) => a.cents - b.cents);
+    if (!options.length) console.error("ShipLogic returned no rates", JSON.stringify(raw).slice(0, 600));
+    return options[0] ?? null;
   } catch (e) {
     console.error("Pudo rates unavailable", e);
+    return null;
   }
-  return { cents, live };
 }

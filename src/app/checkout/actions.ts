@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { getPaymentProvider, PaymentsNotConfiguredError } from "@/lib/payments";
-import { findLocker, getLockers, lockerRates, searchLockers } from "@/lib/pudo";
+import { findLocker, lockerRate, lockersOnline, searchLockers } from "@/lib/pudo";
 import { packParcels, postnetCents, PUDO_BOXES, PUDO_FALLBACK_CENTS, roundUpRand, type ShipItem } from "@/lib/shipping";
 import { getStore } from "@/lib/store";
 import { StoreError, type ShippingAddress } from "@/lib/types";
@@ -29,15 +29,24 @@ async function priceShipping(items: ShipItem[], to: Pickup): Promise<ShippingQuo
     const cents = postnetCents(items);
     return { cents, parcels: "PostNet2PostNet", detail: "PostNet2PostNet, same price countrywide", live: true };
   }
-  const lockersOnline = (await getLockers()).length > 0;
-  if (lockersOnline) {
+  const online = await lockersOnline();
+  if (online) {
     if (!to.terminalId) return { error: "Choose your Pudo locker from the list" };
     if (!(await findLocker(to.terminalId))) return { error: "That Pudo locker wasn't found. Please choose it again." };
   }
   const parcels = packParcels(items);
-  const { cents: rates, live } = to.terminalId ? await lockerRates(to.terminalId) : { cents: null, live: false };
-  const table = rates ?? PUDO_FALLBACK_CENTS;
-  const cents = roundUpRand(parcels.reduce((s, p) => s + table[p.size], 0));
+  const quoted =
+    online && to.terminalId
+      ? await lockerRate(
+          to.terminalId,
+          parcels.map((p) => {
+            const [length, width, height] = PUDO_BOXES[p.size].cm;
+            return { length, width, height, kg: p.kg };
+          }),
+        )
+      : null;
+  const live = Boolean(quoted);
+  const cents = roundUpRand(quoted ? quoted.cents : parcels.reduce((s, p) => s + PUDO_FALLBACK_CENTS[p.size], 0));
   const counts = new Map<string, number>();
   for (const p of parcels) counts.set(p.size, (counts.get(p.size) ?? 0) + 1);
   const kg = Math.round(parcels.reduce((s, p) => s + p.kg, 0) * 10) / 10;
@@ -58,8 +67,8 @@ export async function findPudoLockers(raw: unknown) {
     .object({ text: z.string().trim().max(80).optional(), lat: z.number().min(-90).max(90).optional(), lng: z.number().min(-180).max(180).optional() })
     .safeParse(raw);
   if (!q.success) return { ok: true as const, online: true, lockers: [] };
-  const online = (await getLockers()).length > 0;
-  const found = await searchLockers(q.data);
+  const online = await lockersOnline();
+  const found = online ? await searchLockers(q.data) : [];
   return {
     ok: true as const,
     online,
