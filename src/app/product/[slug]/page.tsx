@@ -52,7 +52,9 @@ async function ProductDetail({ params }: { params: Params }) {
 
       <div className="mt-6 flex flex-wrap gap-12">
         <div className="relative aspect-square flex-[1_1_480px] overflow-hidden rounded-3xl border border-line bg-panel">
-          <ProductImage src={product.imageUrl} alt={product.name} sizes="(max-width: 1000px) 100vw, 620px" priority />
+          <div className="absolute inset-[10%]">
+            <ProductImage src={product.imageUrl} alt={product.name} sizes="(max-width: 1000px) 80vw, 500px" priority />
+          </div>
         </div>
 
         <div className="flex flex-[1_1_420px] flex-col gap-5">

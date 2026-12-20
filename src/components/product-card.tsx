@@ -19,12 +19,14 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   return (
     <article className="card flex flex-col overflow-hidden">
       <Link href={`/product/${product.slug}`} className="relative block aspect-square bg-panel-2" aria-label={product.name}>
-        <ProductImage
-          src={product.imageUrl}
-          alt=""
-          sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 25vw"
-          priority={priority}
-        />
+        <div className="absolute inset-[12%]">
+          <ProductImage
+            src={product.imageUrl}
+            alt=""
+            sizes="(max-width: 640px) 80vw, (max-width: 1100px) 40vw, 20vw"
+            priority={priority}
+          />
+        </div>
         <span className="absolute top-3 left-3 rounded-md bg-ink px-2 py-1 text-[11px] font-semibold text-cyan">
           {tagFor(product)}
         </span>
