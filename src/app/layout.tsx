@@ -5,7 +5,6 @@ import type { Metadata } from "next";
 import { CartProvider } from "@/components/cart/cart-context";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { StarBackdrop } from "@/components/star-backdrop";
 import { config, isSupabaseConfigured } from "@/lib/config";
 
 export const metadata: Metadata = {
@@ -20,7 +19,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en-ZA">
       <body className="relative isolate min-h-screen">
-        <StarBackdrop />
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
+          <div className="absolute inset-0 bg-[url('/page-bg.webp')] bg-cover bg-center" />
+          <div className="absolute inset-0 bg-[#0b0b12]/70" />
+        </div>
         <CartProvider>
           {!isSupabaseConfigured && (
             <div className="bg-cyan-deep px-4 py-1.5 text-center text-xs text-soft">
