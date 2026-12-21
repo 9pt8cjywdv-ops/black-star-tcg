@@ -4,10 +4,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/cart-context";
 import { formatZar } from "@/lib/money";
+import { SHOP_CLOSED_MESSAGE } from "@/lib/opening";
+import { useShopOpen } from "@/lib/use-shop-open";
 import { quoteCart, type Quote } from "../checkout/actions";
 
 export function CartView() {
   const { items, ready, setQuantity, remove } = useCart();
+  const open = useShopOpen();
   const [quote, setQuote] = useState<Quote | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -110,10 +113,11 @@ export function CartView() {
           <p className="text-muted">Checking prices and stock…</p>
         )}
         {hasProblems && <p className="text-sm text-danger">Fix the items marked in red before checking out.</p>}
+        {!open && <p className="text-sm text-gold">{SHOP_CLOSED_MESSAGE}</p>}
         <Link
           href="/checkout"
-          aria-disabled={!quote || hasProblems}
-          className={`btn-gold h-13 text-base ${!quote || hasProblems ? "pointer-events-none opacity-50" : ""}`}
+          aria-disabled={!quote || hasProblems || !open}
+          className={`btn-gold h-13 text-base ${!quote || hasProblems || !open ? "pointer-events-none opacity-50" : ""}`}
         >
           Checkout securely
         </Link>

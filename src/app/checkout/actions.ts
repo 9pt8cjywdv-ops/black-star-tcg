@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { config } from "@/lib/config";
 import { getPaymentProvider, PaymentsNotConfiguredError } from "@/lib/payments";
+import { SHOP_CLOSED_MESSAGE, shopIsOpen } from "@/lib/opening";
 import { lockerRate, lockersOnline, searchLockers } from "@/lib/pudo";
 import { packParcels, postnetCents, PUDO_BOXES, PUDO_FALLBACK_CENTS, roundUpRand, type ShipItem } from "@/lib/shipping";
 import { getStore } from "@/lib/store";
@@ -145,6 +146,7 @@ function donationFrom(raw: unknown): number | { error: string } {
 }
 
 export async function placeOrder(raw: unknown): Promise<PlaceOrderResult> {
+  if (!shopIsOpen() && !(await getCurrentUser())?.isAdmin) return { ok: false, error: SHOP_CLOSED_MESSAGE };
   const donation = donationFrom((raw as { donationCents?: unknown } | null)?.donationCents);
   if (typeof donation !== "number") return { ok: false, error: donation.error };
   const rawS18a = (raw as { s18a?: unknown } | null)?.s18a;

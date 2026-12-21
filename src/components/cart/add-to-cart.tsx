@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { SHOP_OPENS_TEXT } from "@/lib/opening";
+import { useShopOpen } from "@/lib/use-shop-open";
 import { useCart, type CartItem } from "./cart-context";
 
 type Props = { product: Omit<CartItem, "quantity">; withQuantity?: boolean; className?: string };
@@ -10,11 +12,12 @@ export function AddToCart({ product, withQuantity = false, className = "" }: Pro
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const soldOut = product.maxQuantity < 1;
+  const open = useShopOpen();
 
   return (
     <div className={`flex flex-col gap-3 ${className}`}>
       <div className="flex flex-wrap items-center gap-3">
-        {withQuantity && !soldOut && (
+        {withQuantity && !soldOut && open && (
           <div className="flex items-center rounded-xl border border-line bg-panel">
             <button
               type="button"
@@ -39,7 +42,7 @@ export function AddToCart({ product, withQuantity = false, className = "" }: Pro
         )}
         <button
           type="button"
-          disabled={soldOut}
+          disabled={soldOut || !open}
           className={withQuantity ? "btn-gold h-12 flex-1 text-base" : "btn-light w-full"}
           onClick={() => {
             add(product, withQuantity ? qty : 1);
@@ -47,7 +50,7 @@ export function AddToCart({ product, withQuantity = false, className = "" }: Pro
             window.setTimeout(() => setAdded(false), 2500);
           }}
         >
-          {soldOut ? "Sold out" : added ? "Added ✓" : "Add to cart"}
+          {soldOut ? "Sold out" : !open ? `Opens ${SHOP_OPENS_TEXT}` : added ? "Added ✓" : "Add to cart"}
         </button>
       </div>
     </div>

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { formatZar } from "@/lib/money";
 import { claimCard, createPackOrder, getTier, openPack, packsLive, requestBuyback, tierCapacity, type Opening } from "@/lib/packs";
+import { shopIsOpen } from "@/lib/opening";
 import { StoreError } from "@/lib/types";
 
 export type BuyState = { error?: string } | null;
@@ -12,7 +13,7 @@ export type BuyState = { error?: string } | null;
 async function allowed() {
   const user = await getCurrentUser();
   if (!user) return { user: null, ok: false };
-  return { user, ok: user.isAdmin || (await packsLive()) };
+  return { user, ok: user.isAdmin || (shopIsOpen() && (await packsLive())) };
 }
 
 export async function buyPackAction(tierId: string, _prev: BuyState, form: FormData): Promise<BuyState> {

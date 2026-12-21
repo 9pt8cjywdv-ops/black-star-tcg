@@ -2,13 +2,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CartButton } from "./cart/cart-button";
 import { NavLinks, NavLinksStatic } from "./nav-links";
+import { ShopBanner } from "./shop-banner";
 import { StarIcon } from "./star-backdrop";
 import { UserMenu } from "./user-menu";
 
 export function SiteHeader({ freeShippingText }: { freeShippingText: string }) {
   return (
     <header>
-      <div className="bg-gold px-4 py-2 text-center text-[13px] font-semibold text-ink">{freeShippingText}</div>
+      <div className="bg-gold px-4 py-2 text-center text-[13px] font-semibold text-ink"><ShopBanner openText={freeShippingText} /></div>
       <div className="container-bst flex flex-wrap items-center gap-x-6 gap-y-3 py-5">
         <Link href="/" className="flex items-center gap-2.5" aria-label="Black Star TCG home">
           <StarIcon />
