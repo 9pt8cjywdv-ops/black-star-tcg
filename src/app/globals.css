@@ -27,6 +27,8 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  /* Keeps text readable where it sits straight on the bright background. */
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.55);
 }
 
 :focus-visible {

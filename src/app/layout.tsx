@@ -24,7 +24,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
           {/* Original holo-card artwork, sharp edge to edge on every screen size. */}
           <div className="absolute inset-0 bg-[url('/page-bg.webp')] bg-cover bg-center bg-no-repeat" />
-          <div className="absolute inset-0 bg-[#0b0b12]/70" />
         </div>
         <CartProvider>
           {!isSupabaseConfigured && (
