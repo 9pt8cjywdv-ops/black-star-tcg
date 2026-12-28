@@ -27,7 +27,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         />
       </div>
 
-      <Link href={href} className="relative block aspect-square overflow-hidden rounded-2xl bg-white" tabIndex={-1} aria-hidden="true">
+      <Link href={href} className="relative block aspect-square overflow-hidden rounded-2xl border border-line/70 bg-panel" tabIndex={-1} aria-hidden="true">
         <div className="absolute inset-[12%]">
           <ProductImage
             src={product.imageUrl}

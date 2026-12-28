@@ -64,7 +64,7 @@ async function ProductDetail({ params }: { params: Params }) {
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
         <div className="lg:sticky lg:top-36 lg:self-start">
           <div className="rounded-[28px] border border-line-hi/70 bg-panel-2 p-4 sm:p-5">
-            <div className="relative aspect-square overflow-hidden rounded-[22px] bg-white">
+            <div className="relative aspect-square overflow-hidden rounded-[22px] border border-line/70 bg-panel">
               <div className="absolute inset-[10%]">
                 <ProductImage src={product.imageUrl} alt={product.name} sizes="(max-width: 1000px) 80vw, 500px" priority />
               </div>

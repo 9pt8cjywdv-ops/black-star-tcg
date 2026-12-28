@@ -27,7 +27,7 @@ export function WishlistView() {
     <div className="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-5">
       {items.map((i) => (
         <article key={i.productId} className="group card-hover flex flex-col rounded-[22px] border border-line-hi/70 bg-panel-2 p-5">
-          <Link href={`/product/${i.slug}`} className="relative block aspect-square overflow-hidden rounded-2xl bg-white" tabIndex={-1} aria-hidden="true">
+          <Link href={`/product/${i.slug}`} className="relative block aspect-square overflow-hidden rounded-2xl border border-line/70 bg-panel" tabIndex={-1} aria-hidden="true">
             <div className="absolute inset-[12%]">
               <ProductImage src={i.imageUrl} alt="" sizes="(max-width: 640px) 90vw, 25vw" />
             </div>
