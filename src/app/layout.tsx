@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { CartProvider } from "@/components/cart/cart-context";
+import { WishlistProvider } from "@/components/wishlist/wishlist-context";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { config, isSupabaseConfigured } from "@/lib/config";
@@ -22,11 +23,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en-ZA">
       <body className="relative isolate min-h-screen">
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
-          {/* Original holo-card artwork, sharp edge to edge on every screen size. */}
+          {/* Original cosmic artwork, sharp edge to edge on every screen size. */}
           <div className="absolute inset-0 bg-[url('/page-bg.webp')] bg-cover bg-center bg-no-repeat" />
           <div className="absolute inset-0 bg-[#0b0b12]/30" />
         </div>
         <CartProvider>
+          <WishlistProvider>
           {!isSupabaseConfigured && (
             <div className="bg-cyan-deep px-4 py-1.5 text-center text-xs text-soft">
               Demo mode: built-in sample data, resets on restart. Connect Supabase to go live.
@@ -35,6 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <SiteHeader freeShippingText={freeShipping} />
           <main>{children}</main>
           <SiteFooter />
+          </WishlistProvider>
         </CartProvider>
         <Analytics />
         <SpeedInsights />

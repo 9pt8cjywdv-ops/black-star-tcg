@@ -1,20 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #0a0a0f;
-  --color-panel: #15151d;
-  --color-panel-2: #1d1d28;
-  --color-line: #26263a;
-  --color-text: #f4f4f7;
-  --color-soft: #c9c9d6;
-  --color-muted: #a0a0b4;
-  --color-gold: #f5c542;
-  --color-gold-hi: #ffd970;
-  --color-cyan: #4fd1ff;
-  --color-cyan-deep: #1f3a4a;
+  /* Black Star TCG palette. The cosmic page background is separate and stays as it is. */
+  --color-ink: #080b14; /* midnight black */
+  --color-panel: #111627; /* deep space navy */
+  --color-panel-2: #1b2235; /* product card surface */
+  --color-line: #262f48;
+  --color-line-hi: #3a4566;
+  --color-text: #f4f5fa; /* starlight white */
+  --color-soft: #c9cede;
+  --color-muted: #9da6be; /* secondary text */
+  --color-gold: #f5ce53; /* signature gold */
+  --color-gold-hi: #ffdf7e;
+  --color-purple: #7047eb; /* cosmic purple */
+  --color-cyan: #3985ff; /* electric blue (kept as "cyan" so existing classes follow) */
+  --color-cyan-deep: #1a2a55;
+  --color-green: #78ddb1; /* in stock */
   --color-danger: #ff6b6b;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
@@ -32,8 +37,12 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-cyan);
+  outline: 2px solid var(--color-gold);
   outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-gold) 35%, transparent);
 }
 
 @utility container-bst {
@@ -41,11 +50,11 @@ body {
 }
 
 @utility btn {
-  @apply inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 font-semibold [text-shadow:none] transition duration-200 ease-(--ease-premium) active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
 }
 
 @utility btn-gold {
-  @apply btn bg-gold text-ink hover:bg-gold-hi;
+  @apply btn bg-gold text-ink shadow-[0_6px_20px_-8px_rgb(245_206_83/0.6)] hover:bg-gold-hi hover:shadow-[0_8px_28px_-8px_rgb(245_206_83/0.75)];
 }
 
 @utility btn-light {
@@ -57,15 +66,24 @@ body {
 }
 
 @utility btn-ghost {
-  @apply btn border border-line bg-panel text-text hover:border-muted;
+  @apply btn border border-line bg-panel text-text hover:border-gold/60 hover:text-gold;
 }
 
 @utility card {
-  @apply rounded-2xl border border-line bg-panel;
+  @apply rounded-2xl border border-line bg-panel/95;
+}
+
+/* Cards that respond to hover with a soft gold edge. */
+@utility card-hover {
+  @apply transition duration-300 ease-(--ease-premium) hover:border-gold/55 hover:shadow-[0_0_0_1px_rgb(245_206_83/0.18),0_18px_40px_-18px_rgb(245_206_83/0.35)];
 }
 
 @utility field {
-  @apply h-11 w-full rounded-xl border border-line bg-ink px-3 text-[15px] text-text placeholder:text-muted focus:border-cyan focus:outline-none;
+  @apply h-11 w-full rounded-xl border border-line bg-ink px-3 text-[15px] text-text placeholder:text-muted transition focus:border-gold/70 focus:outline-none;
+}
+
+@utility skeleton {
+  @apply animate-pulse rounded-xl bg-panel-2/80;
 }
 
 @utility label {
@@ -130,7 +148,21 @@ body {
 .bst-spark { animation: bst-spark 1s ease-out forwards; }
 .bst-flash { animation: bst-flash 0.7s ease-out forwards; }
 .bst-pop { animation: bst-pop 0.5s ease-out both; }
+/* Wishlist heart pop and drawer slide */
+@keyframes bst-heart { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+.bst-heart { animation: bst-heart 0.35s var(--ease-premium); }
+@keyframes bst-drawer { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@keyframes bst-drawer-r { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes bst-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes bst-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+.bst-drawer { animation: bst-drawer 0.28s var(--ease-premium); }
+.bst-drawer-r { animation: bst-drawer-r 0.28s var(--ease-premium); }
+.bst-fade { animation: bst-fade 0.2s ease-out; }
+.bst-drop { animation: bst-drop 0.18s var(--ease-premium); }
+
 @media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .bst-heart, .bst-drawer, .bst-drawer-r, .bst-fade, .bst-drop, .animate-pulse { animation: none !important; }
   .bst-shake, .bst-tear, .bst-beams, .bst-rise, .bst-sink, .bst-spark, .bst-flash, .bst-pop, .bst-shine::after { animation: none; }
   .bst-card { transition: none; }
 }

@@ -18,7 +18,7 @@ export function AddToCart({ product, withQuantity = false, className = "" }: Pro
     <div className={`flex flex-col gap-3 ${className}`}>
       <div className="flex flex-wrap items-center gap-3">
         {withQuantity && !soldOut && open && (
-          <div className="flex items-center rounded-xl border border-line bg-panel">
+          <div className="flex items-center rounded-xl border border-line-hi bg-ink/60">
             <button
               type="button"
               aria-label="Decrease quantity"
@@ -43,14 +43,18 @@ export function AddToCart({ product, withQuantity = false, className = "" }: Pro
         <button
           type="button"
           disabled={soldOut || !open}
-          className={withQuantity ? "btn-gold h-12 flex-1 text-base" : "btn-light w-full"}
+          className={
+            !open && !soldOut
+              ? `btn ${withQuantity ? "h-12 flex-1 text-base" : "w-full"} border border-gold/40 bg-gold/10 text-gold disabled:opacity-100`
+              : `${withQuantity ? "btn-gold h-12 flex-1 text-base" : "btn-light w-full"} ${added ? "!bg-green !text-ink" : ""}`
+          }
           onClick={() => {
             add(product, withQuantity ? qty : 1);
             setAdded(true);
             window.setTimeout(() => setAdded(false), 2500);
           }}
         >
-          {soldOut ? "Sold out" : !open ? `Opens ${SHOP_OPENS_TEXT}` : added ? "Added ✓" : "Add to cart"}
+          {soldOut ? "Sold out" : !open ? `Available from ${SHOP_OPENS_TEXT}` : added ? "Added to cart ✓" : "Add to cart"}
         </button>
       </div>
     </div>

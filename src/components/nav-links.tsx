@@ -2,55 +2,101 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { ChevronIcon } from "./icons";
 
-const LINKS = [
-  { href: "/shop", label: "Shop all", match: (p: string, v: string | null) => p === "/shop" && (!v || v === "all") },
-  { href: "/shop?view=sealed", label: "Sealed", match: (p: string, v: string | null) => p === "/shop" && v === "sealed" },
-  { href: "/shop?view=singles", label: "Singles & graded", match: (p: string, v: string | null) => p === "/shop" && v === "singles" },
-  { href: "/auctions", label: "Auction house", match: (p: string) => p.startsWith("/auctions"), cyan: true },
-  { href: "/raffle", label: "Raffle", match: (p: string) => p.startsWith("/raffle") },
-  { href: "/news", label: "News", match: (p: string) => p.startsWith("/news") },
-  { href: "/sell", label: "Sell to us", match: (p: string) => p.startsWith("/sell") },
-  { href: "/shop?view=preorders", label: "Pre-orders", match: (p: string, v: string | null) => p === "/shop" && v === "preorders" },
+type Sub = { href: string; label: string };
+type NavLink = {
+  href: string;
+  label: string;
+  match: (p: string, v: string | null) => boolean;
+  cyan?: boolean;
+  children?: Sub[];
+};
+
+export const NAV_LINKS: NavLink[] = [
+  { href: "/shop", label: "Shop All", match: (p, v) => p === "/shop" && (!v || v === "all") },
+  {
+    href: "/shop?view=sealed",
+    label: "Sealed",
+    match: (p, v) => p === "/shop" && v === "sealed",
+    children: [
+      { href: "/shop?view=sealed&type=booster-box", label: "Booster boxes" },
+      { href: "/shop?view=sealed&type=booster-pack", label: "Booster packs" },
+      { href: "/shop?view=sealed&type=etb-tin", label: "ETBs & tins" },
+      { href: "/shop?view=sealed&type=blister", label: "Blisters" },
+      { href: "/shop?view=sealed&type=upc", label: "Ultra-Premium Collections" },
+      { href: "/shop?view=sealed&type=premium-collection", label: "Premium collections" },
+      { href: "/shop?view=sealed", label: "All sealed" },
+    ],
+  },
+  {
+    href: "/shop?view=singles",
+    label: "Singles & Graded",
+    match: (p, v) => p === "/shop" && v === "singles",
+    children: [
+      { href: "/shop?view=singles&type=graded", label: "Graded slabs" },
+      { href: "/shop?view=singles&type=single", label: "Raw singles" },
+      { href: "/shop?view=singles&game=pokemon", label: "Pokémon singles" },
+      { href: "/shop?view=singles", label: "All singles & graded" },
+    ],
+  },
+  { href: "/auctions", label: "Auction House", match: (p) => p.startsWith("/auctions"), cyan: true },
+  { href: "/shop?view=preorders", label: "Pre-orders", match: (p, v) => p === "/shop" && v === "preorders" },
+  { href: "/raffle", label: "Raffles", match: (p) => p.startsWith("/raffle") },
+  { href: "/sell", label: "Sell to Us", match: (p) => p.startsWith("/sell") },
+  { href: "/news", label: "News", match: (p) => p.startsWith("/news") },
 ];
 
-export function NavLinks() {
+export function useActiveNav() {
   const pathname = usePathname();
   const view = useSearchParams().get("view");
-  return <NavList isActive={(i) => LINKS[i].match(pathname, view)} />;
+  return (i: number) => NAV_LINKS[i].match(pathname, view);
+}
+
+export function NavLinks() {
+  const isActive = useActiveNav();
+  return <NavList isActive={isActive} />;
 }
 
 export function NavLinksStatic() {
   return <NavList isActive={() => false} />;
 }
 
+/** Desktop row. Sections with sub-pages open a small menu on hover or keyboard focus. */
 function NavList({ isActive }: { isActive: (i: number) => boolean }) {
   return (
-    <nav
-      aria-label="Main"
-      className="grid grid-cols-4 gap-2 text-[12.5px] font-semibold min-[400px]:text-[13.5px] sm:flex sm:flex-wrap sm:gap-x-5 sm:gap-y-1 sm:text-[15px] sm:font-medium"
-    >
-      {LINKS.map((l, i) => {
+    <nav aria-label="Main" className="flex items-center gap-1 text-[14.5px] font-medium">
+      {NAV_LINKS.map((l, i) => {
         const active = isActive(i);
-        const color = l.cyan ? "text-cyan" : active ? "text-gold" : "text-soft";
-        // Phones: equal boxed buttons in two rows of four. Wider screens: a plain underlined row.
-        const phone = active
-          ? l.cyan
-            ? "border-cyan bg-cyan/10"
-            : "border-gold bg-gold/10"
-          : l.cyan
-            ? "border-cyan-deep bg-panel/80"
-            : "border-line bg-panel/80";
-        const wide = active ? (l.cyan ? "sm:border-cyan" : "sm:border-gold") : "sm:border-transparent";
+        const color = active ? "text-gold" : l.cyan ? "text-[#7fb0ff]" : "text-soft";
         return (
-          <Link
-            key={l.href}
-            href={l.href}
-            aria-current={active ? "page" : undefined}
-            className={`flex min-h-11 items-center justify-center rounded-lg border px-1 text-center leading-tight hover:text-gold sm:min-h-0 sm:rounded-none sm:border-0 sm:border-b-2 sm:bg-transparent sm:px-0 sm:py-1.5 sm:whitespace-nowrap ${color} ${phone} ${wide}`}
-          >
-            {l.label}
-          </Link>
+          <div key={l.href} className="group/nav relative">
+            <Link
+              href={l.href}
+              aria-current={active ? "page" : undefined}
+              className={`relative flex h-11 items-center gap-1 rounded-lg px-3 whitespace-nowrap transition-colors hover:text-gold ${color}`}
+            >
+              {l.label}
+              {l.children && <ChevronIcon size={14} className="opacity-60 transition group-hover/nav:rotate-180" />}
+              <span
+                className={`absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-gold transition-transform duration-300 ease-(--ease-premium) ${active ? "scale-x-100" : "scale-x-0 group-hover/nav:scale-x-100"}`}
+                aria-hidden="true"
+              />
+            </Link>
+            {l.children && (
+              <div className="invisible absolute top-full left-0 z-50 pt-2 opacity-0 transition duration-200 group-focus-within/nav:visible group-focus-within/nav:opacity-100 group-hover/nav:visible group-hover/nav:opacity-100">
+                <ul className="min-w-56 rounded-2xl border border-line-hi bg-panel/98 p-2 shadow-[0_24px_48px_-16px_rgb(0_0_0/0.7)] backdrop-blur-xl">
+                  {l.children.map((c) => (
+                    <li key={c.href}>
+                      <Link href={c.href} className="block rounded-lg px-3 py-2.5 text-sm text-soft transition hover:bg-white/5 hover:text-gold">
+                        {c.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         );
       })}
     </nav>

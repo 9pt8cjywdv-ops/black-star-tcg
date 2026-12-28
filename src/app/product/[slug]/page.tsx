@@ -5,9 +5,13 @@ import { Suspense } from "react";
 import { AddToCart } from "@/components/cart/add-to-cart";
 import { StockAlertForm } from "@/components/signup-forms";
 import { ProductCard } from "@/components/product-card";
+import { LockIcon, ShieldIcon, TruckIcon } from "@/components/icons";
 import { ProductImage } from "@/components/product-image";
+import { StockBadge } from "@/components/stock-badge";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { GAMES, PRODUCT_TYPES } from "@/lib/catalog";
 import { formatZar } from "@/lib/money";
+import { franchiseLabel, stockStatus } from "@/lib/product-view";
 import { getCatalog, getProductPage } from "@/lib/queries";
 import { productJsonLd } from "@/lib/seo";
 
@@ -26,7 +30,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default function ProductPage({ params }: { params: Params }) {
   return (
-    <Suspense fallback={<div className="container-bst py-16 text-muted">Loading…</div>}>
+    <Suspense fallback={<div className="container-bst grid gap-8 pt-14 pb-12 lg:grid-cols-2"><div className="skeleton aspect-square" /><div className="skeleton h-[560px]" /></div>}>
       <ProductDetail params={params} />
     </Suspense>
   );
@@ -40,15 +44,8 @@ async function ProductDetail({ params }: { params: Params }) {
     .filter((p) => p.id !== product.id)
     .slice(0, 4);
 
-  const stockText = product.isPreorder
-    ? product.stock > 0
-      ? "Pre-order open"
-      : "Pre-order allocation full"
-    : product.stockNote
-      ? product.stockNote
-      : product.stock < 1
-        ? "Sold out"
-        : `${product.stock} in stock`;
+  const status = stockStatus(product);
+  const label = franchiseLabel(product);
 
   return (
     <div className="container-bst pt-8 pb-12">
@@ -57,24 +54,36 @@ async function ProductDetail({ params }: { params: Params }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd(product)).replace(/</g, "\\u003c") }}
       />
       <nav aria-label="Breadcrumb" className="text-sm text-muted">
-        <Link href="/" className="text-gold underline">Home</Link> /{" "}
-        <Link href="/shop" className="text-gold underline">Shop</Link> / {PRODUCT_TYPES[product.type]}
+        <Link href="/" className="transition hover:text-gold">Home</Link>
+        <span className="mx-2 text-line-hi">/</span>
+        <Link href={`/shop?game=${product.game}`} className="transition hover:text-gold">{GAMES[product.game]}</Link>
+        <span className="mx-2 text-line-hi">/</span>
+        <span className="text-soft">{PRODUCT_TYPES[product.type]}</span>
       </nav>
 
-      <div className="mt-6 flex flex-wrap gap-12">
-        <div className="relative aspect-square flex-[1_1_480px] overflow-hidden rounded-3xl border border-line bg-panel">
-          <div className="absolute inset-[10%]">
-            <ProductImage src={product.imageUrl} alt={product.name} sizes="(max-width: 1000px) 80vw, 500px" priority />
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14">
+        <div className="lg:sticky lg:top-36 lg:self-start">
+          <div className="rounded-[28px] border border-line-hi/70 bg-panel-2/95 p-4 backdrop-blur-sm sm:p-5">
+            <div className="relative aspect-square overflow-hidden rounded-[22px] bg-white">
+              <div className="absolute inset-[8%]">
+                <ProductImage src={product.imageUrl} alt={product.name} sizes="(max-width: 1024px) 90vw, 600px" priority />
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="flex flex-[1_1_420px] flex-col gap-5">
-          <div className="flex flex-wrap gap-2 text-xs font-semibold">
-            <span className="rounded-lg border border-cyan-deep bg-panel px-2.5 py-1.5 text-cyan">{stockText}</span>
-            <span className="rounded-lg border border-line bg-panel px-2.5 py-1.5 text-soft">{product.language}</span>
-            <span className="rounded-lg border border-line bg-panel px-2.5 py-1.5 text-soft">{GAMES[product.game]}</span>
+        <div className="flex flex-col gap-5 rounded-[28px] border border-line-hi/70 bg-panel/95 p-6 backdrop-blur-md sm:p-8">
+          <div className="flex items-center justify-between gap-3">
+            <StockBadge {...status} className="text-sm" />
+            <WishlistButton
+              className="-mr-2"
+              item={{ productId: product.id, slug: product.slug, name: product.name, imageUrl: product.imageUrl, priceCents: product.priceCents, label }}
+            />
           </div>
-          <h1 className="font-display text-3xl leading-tight font-bold md:text-4xl">{product.name}</h1>
+          <div>
+            <span className="eyebrow text-muted">{label}</span>
+            <h1 className="mt-2 font-display text-3xl leading-tight font-bold tracking-tight md:text-[40px]">{product.name}</h1>
+          </div>
           <div className="flex items-baseline gap-3">
             <span className="font-display text-4xl font-bold text-gold">{formatZar(product.priceCents)}</span>
             {product.compareAtCents && product.compareAtCents > product.priceCents && (
@@ -96,16 +105,22 @@ async function ProductDetail({ params }: { params: Params }) {
               maxQuantity: product.stock,
             }}
           />
-          <dl className="border-t border-line text-[15px]">
+          <ul className="grid gap-2.5 rounded-2xl border border-line/80 bg-ink/40 p-4 text-sm text-soft">
+            <li className="flex items-center gap-3"><ShieldIcon size={18} className="text-gold" /> Authentic, never resealed</li>
+            <li className="flex items-center gap-3"><TruckIcon size={18} className="text-gold" /> Pudo locker or PostNet anywhere in South Africa · 24–48h dispatch</li>
+            <li className="flex items-center gap-3"><LockIcon size={18} className="text-gold" /> Secure checkout: card, Apple Pay, Google Pay or instant EFT</li>
+          </ul>
+          <dl className="text-[15px]">
             {[
-              ["Shipping", "Pudo locker or PostNet from Centurion · price shown at checkout · 24–48h dispatch"],
+              ["Franchise", GAMES[product.game]],
               ["Set", product.setName ?? "—"],
               ["Type", PRODUCT_TYPES[product.type]],
+              ["Language", product.language],
               ...(product.isPreorder && product.releaseDate ? [["Release date", product.releaseDate]] : []),
             ].map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-4 border-b border-line py-3.5">
+              <div key={k} className="flex justify-between gap-4 border-b border-line/80 py-3.5 last:border-0">
                 <dt className="text-muted">{k}</dt>
-                <dd className="text-right">{v}</dd>
+                <dd className="text-right font-medium">{v}</dd>
               </div>
             ))}
           </dl>
@@ -114,8 +129,8 @@ async function ProductDetail({ params }: { params: Params }) {
 
       {related.length > 0 && (
         <section className="mt-16" aria-labelledby="related">
-          <h2 id="related" className="mb-5 font-display text-2xl font-bold">More from {GAMES[product.game]}</h2>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(230px,1fr))] gap-5">
+          <h2 id="related" className="mb-5 font-display text-2xl font-bold md:text-3xl">More from {GAMES[product.game]}</h2>
+          <div className="grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-4">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
