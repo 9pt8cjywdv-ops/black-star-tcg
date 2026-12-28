@@ -6,8 +6,8 @@ import { ProductImage } from "./product-image";
 
 export function LotCard({ lot }: { lot: Lot }) {
   return (
-    <Link href={`/auctions/${lot.id}`} className="group flex gap-4 rounded-[20px] border border-line-hi/70 bg-panel-2/95 p-4 backdrop-blur-sm transition duration-300 ease-(--ease-premium) hover:border-cyan/60 hover:shadow-[0_18px_40px_-18px_rgb(57_133_255/0.45)]">
-      <div className="relative h-32 w-28 shrink-0 overflow-hidden rounded-xl bg-white p-1.5 transition-transform duration-500 group-hover:scale-[1.03]">
+    <Link href={`/auctions/${lot.id}`} className="group flex gap-4 rounded-[20px] border border-line-hi/70 bg-panel-2 p-4 transition duration-300 ease-(--ease-premium) hover:border-cyan/60 hover:shadow-[0_18px_40px_-18px_rgb(57_133_255/0.45)]">
+      <div className="relative h-32 w-28 shrink-0 overflow-hidden rounded-xl bg-white">
         <ProductImage src={lot.imageUrl} alt="" sizes="96px" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">

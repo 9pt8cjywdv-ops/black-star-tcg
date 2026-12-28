@@ -18,7 +18,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   const href = `/product/${product.slug}`;
   const onSale = product.compareAtCents && product.compareAtCents > product.priceCents;
   return (
-    <article className="group card-hover relative flex h-full flex-col rounded-[22px] border border-line-hi/70 bg-panel-2/95 p-4 pt-3 backdrop-blur-sm sm:p-5 sm:pt-4">
+    <article className="group card-hover relative flex h-full flex-col rounded-[22px] border border-line-hi/70 bg-panel-2 p-4 pt-3 sm:p-5 sm:pt-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <StockBadge {...status} />
         <WishlistButton
@@ -28,11 +28,11 @@ export function ProductCard({ product, priority = false }: { product: Product; p
       </div>
 
       <Link href={href} className="relative block aspect-square overflow-hidden rounded-2xl bg-white" tabIndex={-1} aria-hidden="true">
-        <div className="absolute inset-[7%] transition-transform duration-500 ease-(--ease-premium) group-hover:scale-[1.06]">
+        <div className="absolute inset-[12%]">
           <ProductImage
             src={product.imageUrl}
             alt=""
-            sizes="(max-width: 640px) 90vw, (max-width: 1100px) 45vw, 22vw"
+            sizes="(max-width: 640px) 80vw, (max-width: 1100px) 40vw, 20vw"
             priority={priority}
           />
         </div>
